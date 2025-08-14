@@ -155,4 +155,3 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   );
 };
 
-export { DatePicker, DateRangePicker };
