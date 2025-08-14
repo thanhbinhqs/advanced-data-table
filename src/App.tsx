@@ -495,6 +495,7 @@ function App() {
           enablePagination={true}
           enableRowSelection={true}
           enableRowActions={true}
+          enableRowContextMenu={true}
           bulkActions={bulkActions}
           rowActions={rowActions}
           defaultPageSize={10}
@@ -511,9 +512,16 @@ function App() {
           </div>
           
           <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Row Context Menu</h3>
+            <p className="text-sm text-muted-foreground">
+              Right-click on any row to access the same contextual actions through a convenient context menu interface.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
             <h3 className="font-semibold mb-2">Individual Row Actions</h3>
             <p className="text-sm text-muted-foreground">
-              Access contextual actions for each row via the action menu. View, edit, contact, or delete individual records with loading feedback.
+              Access contextual actions for each row via the action menu button or right-click context menu. View, edit, contact, or delete individual records with loading feedback.
             </p>
           </div>
 

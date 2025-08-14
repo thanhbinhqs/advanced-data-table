@@ -43,6 +43,7 @@ import { ColumnFilter, ActiveFilters } from './column-filter';
 import { ExportButtons } from './export-buttons';
 import { BulkActions } from './bulk-actions';
 import { RowActions } from './row-actions';
+import { RowContextMenu } from './row-context-menu';
 import { FilterValue, DataType, TableState, BulkAction, RowAction } from './types';
 import { applyFilter, formatValue } from './filter-utils';
 import { cn } from '@/lib/utils';
@@ -73,6 +74,7 @@ interface DataTableProps<T = any> {
   enablePagination?: boolean;
   enableRowSelection?: boolean;
   enableRowActions?: boolean;
+  enableRowContextMenu?: boolean;
   bulkActions?: BulkAction<T>[];
   rowActions?: RowAction<T>[];
   defaultPageSize?: number;
@@ -95,6 +97,7 @@ export function DataTable<T = any>({
   enablePagination = true,
   enableRowSelection = false,
   enableRowActions = false,
+  enableRowContextMenu = true,
   bulkActions = [],
   rowActions = [],
   defaultPageSize = 10,
@@ -530,23 +533,40 @@ export function DataTable<T = any>({
             </TableHeader>
             <TableBody>
               {table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map(row => (
-                  <TableRow
-                    key={row.id}
-                    data-state={row.getIsSelected() && "selected"}
-                    className="hover:bg-muted/50"
-                  >
-                    {row.getVisibleCells().map(cell => (
-                      <TableCell
-                        key={cell.id}
-                        style={{ width: cell.column.getSize() }}
-                        className="border-r last:border-r-0"
+                table.getRowModel().rows.map(row => {
+                  const rowContent = (
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() && "selected"}
+                      className="hover:bg-muted/50"
+                    >
+                      {row.getVisibleCells().map(cell => (
+                        <TableCell
+                          key={cell.id}
+                          style={{ width: cell.column.getSize() }}
+                          className="border-r last:border-r-0"
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  );
+
+                  // Wrap with context menu if enabled and actions are available
+                  if (enableRowContextMenu && rowActions && rowActions.length > 0) {
+                    return (
+                      <RowContextMenu 
+                        key={row.id}
+                        row={row.original} 
+                        actions={rowActions}
                       >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
+                        {rowContent}
+                      </RowContextMenu>
+                    );
+                  }
+
+                  return rowContent;
+                })
               ) : (
                 <TableRow>
                   <TableCell colSpan={tableColumns.length} className="h-24 text-center">

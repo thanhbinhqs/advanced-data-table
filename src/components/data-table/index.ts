@@ -24,3 +24,4 @@ export {
 } from './export-utils';
 export { BulkActions } from './bulk-actions';
 export { RowActions } from './row-actions';
+export { RowContextMenu } from './row-context-menu';

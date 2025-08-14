@@ -1,27 +1,28 @@
-# Advanced Data Table Component with Filtering, Export, Pagination, Row Selection & Individual Row Actions - PRD
+# Advanced Data Table Component with Filtering, Export, Pagination, Row Selection, Row Actions & Context Menu - PRD
 
 ## Core Purpose & Success
-- **Mission Statement**: Create a comprehensive, reusable table component that provides complete data management, advanced filtering, search capabilities, pagination for performance, row selection with bulk actions, individual row actions, and export functionality for any tabular data in React applications.
-- **Success Indicators**: Users can efficiently view, search, filter, sort, paginate, select rows, perform bulk operations, execute individual row actions, customize, and export table data in multiple formats with minimal setup and optimal performance.
+- **Mission Statement**: Create a comprehensive, reusable table component that provides complete data management, advanced filtering, search capabilities, pagination for performance, row selection with bulk actions, individual row actions with context menu support, and export functionality for any tabular data in React applications.
+- **Success Indicators**: Users can efficiently view, search, filter, sort, paginate, select rows, perform bulk operations, execute individual row actions via dropdown or context menu, customize, and export table data in multiple formats with minimal setup and optimal performance.
 - **Experience Qualities**: Professional, Efficient, Comprehensive, Performant
 
 ## Project Classification & Approach
-- **Complexity Level**: Complex Application (advanced functionality with filtering, search, pagination, row selection, bulk operations, multiple export formats, and state management)
-- **Primary User Activity**: Acting and Interacting (data discovery, manipulation, navigation, selection, bulk operations, customization, and export)
+- **Complexity Level**: Complex Application (advanced functionality with filtering, search, pagination, row selection, bulk operations, context menu interactions, multiple export formats, and state management)
+- **Primary User Activity**: Acting and Interacting (data discovery, manipulation, navigation, selection, bulk operations, contextual row actions, customization, and export)
 
 ## Thought Process for Feature Selection
-- **Core Problem Analysis**: Need for a universal table component that handles data display, discovery, pagination for performance, row selection for bulk operations, individual row actions for contextual operations, and export seamlessly with enterprise-grade filtering capabilities
-- **User Context**: Developers and end-users who need to work with large datasets, find specific information quickly, navigate efficiently through pages, select multiple rows for operations, perform individual row actions, and export filtered results
-- **Critical Path**: Data display → Search/Filter → Paginate → Select Rows/Individual Actions → Bulk Actions/Row Actions → Export → Success
+- **Core Problem Analysis**: Need for a universal table component that handles data display, discovery, pagination for performance, row selection for bulk operations, individual row actions accessible via both dropdown menus and right-click context menus, and export seamlessly with enterprise-grade filtering capabilities
+- **User Context**: Developers and end-users who need to work with large datasets, find specific information quickly, navigate efficiently through pages, select multiple rows for operations, perform individual row actions through multiple interaction methods, and export filtered results
+- **Critical Path**: Data display → Search/Filter → Paginate → Select Rows/Individual Actions → Bulk Actions/Row Actions/Context Menu → Export → Success
 - **Key Moments**: 
   1. Table renders with data and feels responsive with large datasets through pagination
   2. Search and filtering work instantly with intuitive operators
   3. Pagination provides smooth navigation without performance degradation
   4. Row selection feels intuitive with clear visual feedback and bulk action availability
-  5. Individual row actions provide contextual operations with smooth interactions
-  6. Bulk operations execute reliably with proper loading states and confirmation
-  7. Export functions work reliably with filtered data and proper formatting
-  8. Advanced options provide sufficient customization while remaining simple
+  5. Individual row actions provide contextual operations accessible via both action menu and right-click context menu
+  6. Context menu feels natural and provides the same functionality as dropdown actions
+  7. Bulk operations execute reliably with proper loading states and confirmation
+  8. Export functions work reliably with filtered data and proper formatting
+  9. Advanced options provide sufficient customization while remaining simple
 
 ## Essential Features
 
@@ -117,6 +118,14 @@
 - **Row Action Menu**: Contextual dropdown menu for each table row with relevant actions
   - Purpose: Provide quick access to row-specific operations without bulk selection
   - Success: Intuitive three-dot menu, smooth dropdown animation, appropriate action grouping
+
+- **Row Context Menu**: Right-click context menu support for accessing the same row actions
+  - Purpose: Alternative interaction method for power users and improved accessibility
+  - Success: Right-click triggers context menu with identical actions, consistent styling and behavior
+
+- **Dual Action Access**: Both dropdown menu and context menu provide access to the same actions
+  - Purpose: Accommodate different user preferences and interaction patterns
+  - Success: Actions are synchronized between both interfaces, consistent loading states and feedback
 
 - **Configurable Row Actions**: Customizable actions with icons, variants, and conditional availability per row
   - Purpose: Flexible individual operations tailored to specific use cases and row states
@@ -287,4 +296,4 @@
 - **Browser Limitations**: Graceful degradation for unsupported features
 
 ## Reflection
-This solution provides a complete enterprise-grade data table experience that transforms raw data into actionable insights while maintaining optimal performance through intelligent pagination. The comprehensive search and filtering capabilities, combined with efficient navigation, flexible row operations (both individual and bulk), and export functionality, create a powerful business tool that meets professional requirements for data analysis and reporting. The dual approach of bulk actions for efficiency and individual row actions for precision provides users with the right tool for every situation. The component bridges the gap between data display, discovery, navigation, contextual operations, and sharing, making it an essential tool for any data-driven application that needs to handle substantial datasets efficiently while providing comprehensive interaction capabilities.
+This solution provides a complete enterprise-grade data table experience that transforms raw data into actionable insights while maintaining optimal performance through intelligent pagination. The comprehensive search and filtering capabilities, combined with efficient navigation, flexible row operations accessible through both traditional dropdown menus and intuitive right-click context menus, bulk actions for efficiency, and export functionality, create a powerful business tool that meets professional requirements for data analysis and reporting. The dual interaction approach (dropdown and context menu) for individual row actions accommodates different user preferences and workflows, while bulk actions provide efficiency for multi-row operations. The component bridges the gap between data display, discovery, navigation, contextual operations, and sharing, making it an essential tool for any data-driven application that needs to handle substantial datasets efficiently while providing comprehensive interaction capabilities through multiple interaction paradigms.
