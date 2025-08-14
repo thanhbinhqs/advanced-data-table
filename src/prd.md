@@ -1,24 +1,26 @@
-# Advanced Data Table Component with Filtering, Export & Pagination - PRD
+# Advanced Data Table Component with Filtering, Export, Pagination & Row Selection - PRD
 
 ## Core Purpose & Success
-- **Mission Statement**: Create a comprehensive, reusable table component that provides complete data management, advanced filtering, search capabilities, pagination for performance, and export functionality for any tabular data in React applications.
-- **Success Indicators**: Users can efficiently view, search, filter, sort, paginate, customize, and export table data in multiple formats with minimal setup and optimal performance.
+- **Mission Statement**: Create a comprehensive, reusable table component that provides complete data management, advanced filtering, search capabilities, pagination for performance, row selection with bulk actions, and export functionality for any tabular data in React applications.
+- **Success Indicators**: Users can efficiently view, search, filter, sort, paginate, select rows, perform bulk operations, customize, and export table data in multiple formats with minimal setup and optimal performance.
 - **Experience Qualities**: Professional, Efficient, Comprehensive, Performant
 
 ## Project Classification & Approach
-- **Complexity Level**: Complex Application (advanced functionality with filtering, search, pagination, multiple export formats, and state management)
-- **Primary User Activity**: Acting and Interacting (data discovery, manipulation, navigation, customization, and export)
+- **Complexity Level**: Complex Application (advanced functionality with filtering, search, pagination, row selection, bulk operations, multiple export formats, and state management)
+- **Primary User Activity**: Acting and Interacting (data discovery, manipulation, navigation, selection, bulk operations, customization, and export)
 
 ## Thought Process for Feature Selection
-- **Core Problem Analysis**: Need for a universal table component that handles data display, discovery, pagination for performance, and export seamlessly with enterprise-grade filtering capabilities
-- **User Context**: Developers and end-users who need to work with large datasets, find specific information quickly, navigate efficiently through pages, and export filtered results
-- **Critical Path**: Data display → Search/Filter → Paginate → Sort/Customize → Export → Success
+- **Core Problem Analysis**: Need for a universal table component that handles data display, discovery, pagination for performance, row selection for bulk operations, and export seamlessly with enterprise-grade filtering capabilities
+- **User Context**: Developers and end-users who need to work with large datasets, find specific information quickly, navigate efficiently through pages, select multiple rows for operations, and export filtered results
+- **Critical Path**: Data display → Search/Filter → Paginate → Select Rows → Bulk Actions → Export → Success
 - **Key Moments**: 
   1. Table renders with data and feels responsive with large datasets through pagination
   2. Search and filtering work instantly with intuitive operators
   3. Pagination provides smooth navigation without performance degradation
-  4. Export functions work reliably with filtered data and proper formatting
-  5. Advanced options provide sufficient customization while remaining simple
+  4. Row selection feels intuitive with clear visual feedback and bulk action availability
+  5. Bulk operations execute reliably with proper loading states and confirmation
+  6. Export functions work reliably with filtered data and proper formatting
+  7. Advanced options provide sufficient customization while remaining simple
 
 ## Essential Features
 
@@ -76,6 +78,39 @@
 - **Column Visibility**: Show/hide columns with persistent settings
   - Purpose: Customize view to focus on relevant data
   - Success: Toggle columns easily, settings persist between sessions
+
+### Row Selection & Bulk Operations
+- **Individual Row Selection**: Click checkboxes to select specific rows with visual feedback
+  - Purpose: Enable targeted actions on specific data entries
+  - Success: Clear visual selection state, intuitive checkbox interactions
+
+- **Select All Functionality**: Master checkbox to select/deselect all visible rows on current page
+  - Purpose: Efficient bulk selection for page-level operations
+  - Success: Indeterminate state when partially selected, clear all/none states
+
+- **Selection Persistence**: Selected rows maintained across pagination, filtering, and sorting
+  - Purpose: Consistent selection experience during data navigation
+  - Success: Selections preserved when changing pages or applying filters
+
+- **Selection State Display**: Clear indication of selected row count and total available
+  - Purpose: User awareness of current selection scope
+  - Success: Badge showing "X of Y selected" with clear selection management
+
+- **Bulk Actions Interface**: Contextual action buttons that appear when rows are selected
+  - Purpose: Efficient batch operations on selected data
+  - Success: Action buttons appear/disappear based on selection, clear action labeling
+
+- **Configurable Bulk Actions**: Customizable actions with icons, variants, and conditional availability
+  - Purpose: Flexible bulk operations tailored to specific use cases
+  - Success: Actions can be enabled/disabled based on selected data, custom styling support
+
+- **Bulk Action Execution**: Reliable execution with loading states and user feedback
+  - Purpose: Professional bulk operation experience with clear progress indication
+  - Success: Loading states during execution, success/error notifications, proper completion handling
+
+- **Action Confirmation**: Built-in confirmation for destructive actions
+  - Purpose: Prevent accidental data loss or unwanted operations
+  - Success: Confirmation dialogs for delete operations, clear cancellation options
 
 ### Export Functionality
 - **CSV Export**: Lightweight comma-separated values format with pagination awareness

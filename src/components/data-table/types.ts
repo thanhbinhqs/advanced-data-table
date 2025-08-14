@@ -1,3 +1,5 @@
+import React from 'react';
+
 export interface ColumnFilter {
   id: string;
   value: any;
@@ -44,6 +46,16 @@ export interface TableState {
     pageIndex: number;
     pageSize: number;
   };
+  rowSelection: Record<string, boolean>;
 }
 
 export type DataType = 'text' | 'number' | 'date' | 'currency' | 'boolean';
+
+export interface BulkAction<T = any> {
+  id: string;
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
+  disabled?: (selectedRows: T[]) => boolean;
+  action: (selectedRows: T[], onComplete?: () => void) => void | Promise<void>;
+}

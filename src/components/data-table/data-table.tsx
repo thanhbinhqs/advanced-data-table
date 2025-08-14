@@ -12,12 +12,14 @@ import {
   VisibilityState,
   ColumnSizingState,
   PaginationState,
+  RowSelectionState,
 } from '@tanstack/react-table';
 import { useKV } from '@github/spark/hooks';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -39,7 +41,8 @@ import {
 } from '@phosphor-icons/react';
 import { ColumnFilter, ActiveFilters } from './column-filter';
 import { ExportButtons } from './export-buttons';
-import { FilterValue, DataType, TableState } from './types';
+import { BulkActions } from './bulk-actions';
+import { FilterValue, DataType, TableState, BulkAction } from './types';
 import { applyFilter, formatValue } from './filter-utils';
 import { cn } from '@/lib/utils';
 
@@ -67,9 +70,12 @@ interface DataTableProps<T = any> {
   enableColumnVisibility?: boolean;
   enableColumnResizing?: boolean;
   enablePagination?: boolean;
+  enableRowSelection?: boolean;
+  bulkActions?: BulkAction<T>[];
   defaultPageSize?: number;
   pageSizeOptions?: number[];
   className?: string;
+  getRowId?: (row: T) => string;
 }
 
 export function DataTable<T = any>({
@@ -84,9 +90,12 @@ export function DataTable<T = any>({
   enableColumnVisibility = true,
   enableColumnResizing = true,
   enablePagination = true,
+  enableRowSelection = false,
+  bulkActions = [],
   defaultPageSize = 10,
   pageSizeOptions = [5, 10, 20, 50, 100],
   className,
+  getRowId,
 }: DataTableProps<T>) {
   // Persistent state using useKV
   const [tableState, setTableState] = useKV<TableState>(`table-state-${tableId}`, {
@@ -99,6 +108,7 @@ export function DataTable<T = any>({
       pageIndex: 0,
       pageSize: defaultPageSize,
     },
+    rowSelection: {},
   });
 
   // Local state
@@ -108,6 +118,7 @@ export function DataTable<T = any>({
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(tableState.columnVisibility);
   const [columnSizing, setColumnSizing] = useState<ColumnSizingState>(tableState.columnSizing);
   const [pagination, setPagination] = useState<PaginationState>(tableState.pagination);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>(tableState.rowSelection);
 
   // Convert our custom column filters to TanStack format
   const activeFilters = useMemo(() => {
@@ -146,7 +157,39 @@ export function DataTable<T = any>({
 
   // Convert columns to TanStack format
   const tableColumns = useMemo<ColumnDef<T>[]>(() => {
-    return columns.map(col => ({
+    const cols: ColumnDef<T>[] = [];
+
+    // Add selection column if enabled
+    if (enableRowSelection) {
+      cols.push({
+        id: 'select',
+        header: ({ table }) => (
+          <Checkbox
+            checked={
+              table.getIsAllPageRowsSelected() ||
+              (table.getIsSomePageRowsSelected() && "indeterminate")
+            }
+            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            aria-label="Select all"
+            className="translate-y-[2px]"
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            aria-label="Select row"
+            className="translate-y-[2px]"
+          />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        size: 40,
+      });
+    }
+
+    // Add data columns
+    const dataColumns = columns.map(col => ({
       id: col.id,
       accessorKey: col.accessorKey,
       header: ({ column }) => (
@@ -212,7 +255,9 @@ export function DataTable<T = any>({
       minSize: col.minSize,
       maxSize: col.maxSize,
     }));
-  }, [columns, enableSorting, enableFiltering, activeFilters]);
+
+    return [...cols, ...dataColumns];
+  }, [columns, enableSorting, enableFiltering, enableRowSelection, activeFilters]);
 
   const table = useReactTable({
     data,
@@ -224,6 +269,7 @@ export function DataTable<T = any>({
       columnVisibility,
       columnSizing,
       pagination: enablePagination ? pagination : undefined,
+      rowSelection: enableRowSelection ? rowSelection : undefined,
     },
     onGlobalFilterChange: setGlobalFilter,
     onSortingChange: setSorting,
@@ -231,13 +277,16 @@ export function DataTable<T = any>({
     onColumnVisibilityChange: setColumnVisibility,
     onColumnSizingChange: setColumnSizing,
     onPaginationChange: enablePagination ? setPagination : undefined,
+    onRowSelectionChange: enableRowSelection ? setRowSelection : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: enablePagination ? getPaginationRowModel() : undefined,
     enableColumnResizing: enableColumnResizing,
+    enableRowSelection: enableRowSelection,
     columnResizeMode: 'onChange',
     manualPagination: false,
+    getRowId: getRowId,
   });
 
   // Handle column filter changes
@@ -278,8 +327,15 @@ export function DataTable<T = any>({
       columnVisibility, 
       columnSizing,
       pagination: enablePagination ? pagination : prev.pagination,
+      rowSelection: enableRowSelection ? rowSelection : prev.rowSelection,
     }));
-  }, [globalFilter, sorting, columnVisibility, columnSizing, pagination, enablePagination, setTableState]);
+  }, [globalFilter, sorting, columnVisibility, columnSizing, pagination, rowSelection, enablePagination, enableRowSelection, setTableState]);
+
+  // Get selected rows data
+  const selectedRows = useMemo(() => {
+    if (!enableRowSelection) return [];
+    return table.getFilteredSelectedRowModel().rows.map(row => row.original);
+  }, [table, enableRowSelection]);
 
   // Get filtered data for export
   const exportData = useMemo(() => {
@@ -371,6 +427,16 @@ export function DataTable<T = any>({
         onClearAll={handleClearAllFilters}
       />
 
+      {/* Bulk actions */}
+      {enableRowSelection && (
+        <BulkActions
+          selectedRows={selectedRows}
+          totalRows={table.getFilteredRowModel().rows.length}
+          onClearSelection={() => setRowSelection({})}
+          bulkActions={bulkActions}
+        />
+      )}
+
       {/* Data summary */}
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
         {enablePagination ? (
@@ -454,7 +520,7 @@ export function DataTable<T = any>({
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={columns.length} className="h-24 text-center">
+                  <TableCell colSpan={tableColumns.length} className="h-24 text-center">
                     No results found.
                   </TableCell>
                 </TableRow>

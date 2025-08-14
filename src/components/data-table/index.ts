@@ -6,7 +6,8 @@ export type {
   ExportOptions, 
   FilterValue, 
   TableState, 
-  DataType 
+  DataType,
+  BulkAction
 } from './types';
 export { 
   getFilterOperators, 
@@ -20,3 +21,4 @@ export {
   exportToPDF, 
   printTable 
 } from './export-utils';
+export { BulkActions } from './bulk-actions';

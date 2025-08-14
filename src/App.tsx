@@ -1,6 +1,8 @@
 import React from 'react';
-import { DataTable, DataTableColumn } from './components/data-table';
+import { DataTable, DataTableColumn, BulkAction } from './components/data-table';
 import { Toaster } from '@/components/ui/sonner';
+import { toast } from 'sonner';
+import { Trash, Archive, Mail, UserCheck } from '@phosphor-icons/react';
 
 // Sample data interface
 interface Employee {
@@ -272,6 +274,79 @@ const columns: DataTableColumn<Employee>[] = [
   },
 ];
 
+// Define bulk actions for the employee table
+const bulkActions: BulkAction<Employee>[] = [
+  {
+    id: 'activate',
+    label: 'Activate',
+    icon: UserCheck,
+    variant: 'default',
+    disabled: (selectedRows) => selectedRows.every(row => row.isActive),
+    action: async (selectedRows, onComplete) => {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // In a real app, you would update the data through your state management
+      console.log('Activating employees:', selectedRows.map(r => r.name));
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'deactivate',
+    label: 'Deactivate',
+    icon: Archive,
+    variant: 'secondary',
+    disabled: (selectedRows) => selectedRows.every(row => !row.isActive),
+    action: async (selectedRows, onComplete) => {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      console.log('Deactivating employees:', selectedRows.map(r => r.name));
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'send-email',
+    label: 'Send Email',
+    icon: Mail,
+    variant: 'outline',
+    action: async (selectedRows, onComplete) => {
+      // Simulate email sending
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      const emails = selectedRows.map(r => r.email);
+      console.log('Sending emails to:', emails);
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'delete',
+    label: 'Delete',
+    icon: Trash,
+    variant: 'destructive',
+    action: async (selectedRows, onComplete) => {
+      // Show confirmation and simulate deletion
+      if (selectedRows.length > 0) {
+        const confirmed = window.confirm(
+          `Are you sure you want to delete ${selectedRows.length} employee${selectedRows.length > 1 ? 's' : ''}?`
+        );
+        
+        if (confirmed) {
+          // Simulate API call
+          await new Promise(resolve => setTimeout(resolve, 1200));
+          
+          console.log('Deleting employees:', selectedRows.map(r => r.name));
+          
+          onComplete?.();
+        }
+      }
+    }
+  }
+];
+
 function App() {
   return (
     <div className="min-h-screen bg-background">
@@ -297,8 +372,11 @@ function App() {
           enableColumnVisibility={true}
           enableColumnResizing={true}
           enablePagination={true}
+          enableRowSelection={true}
+          bulkActions={bulkActions}
           defaultPageSize={10}
           pageSizeOptions={[5, 10, 20, 50, 100]}
+          getRowId={(row) => row.id.toString()}
         />
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -306,6 +384,13 @@ function App() {
             <h3 className="font-semibold mb-2">Search & Filter</h3>
             <p className="text-sm text-muted-foreground">
               Use the global search to find data across all columns, or apply specific filters to individual columns with advanced operators.
+            </p>
+          </div>
+          
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Row Selection & Bulk Actions</h3>
+            <p className="text-sm text-muted-foreground">
+              Select individual rows or all rows to perform bulk operations like activation, email sending, or deletion with loading states.
             </p>
           </div>
           
@@ -322,11 +407,20 @@ function App() {
               Show/hide columns, resize them by dragging borders, and sort by clicking column headers. Settings persist across sessions.
             </p>
           </div>
+        </div>
 
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="p-6 border rounded-lg">
             <h3 className="font-semibold mb-2">Pagination</h3>
             <p className="text-sm text-muted-foreground">
               Navigate large datasets efficiently with customizable page sizes and intuitive pagination controls.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Smart Persistence</h3>
+            <p className="text-sm text-muted-foreground">
+              All table settings including filters, column visibility, sizing, and selections are automatically saved and restored.
             </p>
           </div>
         </div>
