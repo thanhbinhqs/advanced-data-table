@@ -571,7 +571,12 @@ export function DataTable<T = any>({
       {/* Table */}
       <Card>
         <div className="overflow-x-auto">
-          <Table style={{ width: table.getTotalSize() }}>
+          <Table 
+            style={{ 
+              width: table.getTotalSize(),
+              tableLayout: 'fixed'
+            }}
+          >
             <TableHeader>
               {table.getHeaderGroups().map(headerGroup => (
                 <TableRow key={headerGroup.id}>
@@ -580,6 +585,8 @@ export function DataTable<T = any>({
                       key={header.id}
                       style={{
                         width: header.getSize(),
+                        minWidth: header.getSize(),
+                        maxWidth: header.getSize(),
                         position: 'relative',
                       }}
                       className="border-r last:border-r-0"
@@ -616,8 +623,12 @@ export function DataTable<T = any>({
                       {row.getVisibleCells().map(cell => (
                         <TableCell
                           key={cell.id}
-                          style={{ width: cell.column.getSize() }}
-                          className="border-r last:border-r-0"
+                          style={{ 
+                            width: cell.column.getSize(),
+                            minWidth: cell.column.getSize(),
+                            maxWidth: cell.column.getSize(),
+                          }}
+                          className="border-r last:border-r-0 overflow-hidden text-ellipsis"
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
