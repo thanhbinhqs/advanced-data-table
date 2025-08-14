@@ -477,7 +477,7 @@ function App() {
             Advanced Data Table
           </h1>
           <p className="text-lg text-muted-foreground">
-            Comprehensive table component with filtering, search, sorting, and export functionality
+            Comprehensive table component with filtering, search, sorting, export functionality, and keyboard shortcuts
           </p>
         </div>
 
@@ -557,6 +557,13 @@ function App() {
             <h3 className="font-semibold mb-2">Smart Persistence</h3>
             <p className="text-sm text-muted-foreground">
               All table settings including filters, column visibility, sizing, and selections are automatically saved and restored.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Keyboard Shortcuts</h3>
+            <p className="text-sm text-muted-foreground">
+              Use keyboard shortcuts for quick actions: Ctrl+K for help, Ctrl+/ for search, Ctrl+A to select all, and number keys for bulk/row actions.
             </p>
           </div>
 

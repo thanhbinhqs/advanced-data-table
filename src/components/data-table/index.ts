@@ -25,3 +25,4 @@ export {
 export { BulkActions } from './bulk-actions';
 export { RowActions } from './row-actions';
 export { RowContextMenu } from './row-context-menu';
+export { KeyboardShortcuts, useKeyboardShortcuts } from './keyboard-shortcuts';

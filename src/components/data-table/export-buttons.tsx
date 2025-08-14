@@ -157,6 +157,7 @@ export const ExportButtons: React.FC<ExportButtonsProps> = ({
         size="sm"
         onClick={() => handleQuickExport('csv')}
         className="gap-2"
+        data-export="csv"
       >
         <FileCsv className="h-4 w-4" />
         CSV
@@ -167,6 +168,7 @@ export const ExportButtons: React.FC<ExportButtonsProps> = ({
         size="sm"
         onClick={() => handleQuickExport('excel')}
         className="gap-2"
+        data-export="excel"
       >
         <FileXls className="h-4 w-4" />
         Excel
@@ -177,6 +179,7 @@ export const ExportButtons: React.FC<ExportButtonsProps> = ({
         size="sm"
         onClick={() => handleQuickExport('pdf')}
         className="gap-2"
+        data-export="pdf"
       >
         <FilePdf className="h-4 w-4" />
         PDF

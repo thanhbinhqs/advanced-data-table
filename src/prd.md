@@ -1,18 +1,18 @@
-# Advanced Data Table Component with Filtering, Export, Pagination, Row Selection, Row Actions & Context Menu - PRD
+# Advanced Data Table Component with Filtering, Export, Pagination, Row Selection, Row Actions, Context Menu & Keyboard Shortcuts - PRD
 
 ## Core Purpose & Success
-- **Mission Statement**: Create a comprehensive, reusable table component that provides complete data management, advanced filtering, search capabilities, pagination for performance, row selection with bulk actions, individual row actions with context menu support, and export functionality for any tabular data in React applications.
-- **Success Indicators**: Users can efficiently view, search, filter, sort, paginate, select rows, perform bulk operations, execute individual row actions via dropdown or context menu, customize, and export table data in multiple formats with minimal setup and optimal performance.
-- **Experience Qualities**: Professional, Efficient, Comprehensive, Performant
+- **Mission Statement**: Create a comprehensive, reusable table component that provides complete data management, advanced filtering, search capabilities, pagination for performance, row selection with bulk actions, individual row actions with context menu support, keyboard shortcuts for power users, and export functionality for any tabular data in React applications.
+- **Success Indicators**: Users can efficiently view, search, filter, sort, paginate, select rows, perform bulk operations, execute individual row actions via dropdown or context menu, use keyboard shortcuts for common tasks, customize, and export table data in multiple formats with minimal setup and optimal performance.
+- **Experience Qualities**: Professional, Efficient, Comprehensive, Performant, Accessible
 
 ## Project Classification & Approach
-- **Complexity Level**: Complex Application (advanced functionality with filtering, search, pagination, row selection, bulk operations, context menu interactions, multiple export formats, and state management)
-- **Primary User Activity**: Acting and Interacting (data discovery, manipulation, navigation, selection, bulk operations, contextual row actions, customization, and export)
+- **Complexity Level**: Complex Application (advanced functionality with filtering, search, pagination, row selection, bulk operations, context menu interactions, keyboard shortcuts, multiple export formats, and state management)
+- **Primary User Activity**: Acting and Interacting (data discovery, manipulation, navigation, selection, bulk operations, contextual row actions, keyboard-driven workflows, customization, and export)
 
 ## Thought Process for Feature Selection
-- **Core Problem Analysis**: Need for a universal table component that handles data display, discovery, pagination for performance, row selection for bulk operations, individual row actions accessible via both dropdown menus and right-click context menus, and export seamlessly with enterprise-grade filtering capabilities
-- **User Context**: Developers and end-users who need to work with large datasets, find specific information quickly, navigate efficiently through pages, select multiple rows for operations, perform individual row actions through multiple interaction methods, and export filtered results
-- **Critical Path**: Data display → Search/Filter → Paginate → Select Rows/Individual Actions → Bulk Actions/Row Actions/Context Menu → Export → Success
+- **Core Problem Analysis**: Need for a universal table component that handles data display, discovery, pagination for performance, row selection for bulk operations, individual row actions accessible via both dropdown menus and right-click context menus, keyboard shortcuts for power users and accessibility, and export seamlessly with enterprise-grade filtering capabilities
+- **User Context**: Developers and end-users who need to work with large datasets, find specific information quickly, navigate efficiently through pages, select multiple rows for operations, perform individual row actions through multiple interaction methods including keyboard shortcuts, and export filtered results
+- **Critical Path**: Data display → Search/Filter → Paginate → Select Rows/Individual Actions → Bulk Actions/Row Actions/Context Menu/Keyboard Shortcuts → Export → Success
 - **Key Moments**: 
   1. Table renders with data and feels responsive with large datasets through pagination
   2. Search and filtering work instantly with intuitive operators
@@ -20,9 +20,10 @@
   4. Row selection feels intuitive with clear visual feedback and bulk action availability
   5. Individual row actions provide contextual operations accessible via both action menu and right-click context menu
   6. Context menu feels natural and provides the same functionality as dropdown actions
-  7. Bulk operations execute reliably with proper loading states and confirmation
-  8. Export functions work reliably with filtered data and proper formatting
-  9. Advanced options provide sufficient customization while remaining simple
+  7. Keyboard shortcuts enable rapid workflow execution for power users
+  8. Bulk operations execute reliably with proper loading states and confirmation
+  9. Export functions work reliably with filtered data and proper formatting
+  10. Advanced options provide sufficient customization while remaining simple
 
 ## Essential Features
 
@@ -142,6 +143,35 @@
 - **Conditional Row Actions**: Actions that appear/disappear or enable/disable based on row data
   - Purpose: Context-aware actions that respect data state and business rules
   - Success: Dynamic action availability, disabled state visual feedback, smart action filtering
+
+### Keyboard Shortcuts & Accessibility
+- **Navigation Shortcuts**: Keyboard shortcuts for common table navigation tasks
+  - Purpose: Power user efficiency and accessibility compliance
+  - Success: Ctrl+/ for search focus, arrow keys for pagination, Ctrl+A for select all, Escape to clear selection
+
+- **Action Shortcuts**: Numbered shortcuts for bulk actions (Ctrl+1-9) and row actions (Alt+1-9)
+  - Purpose: Rapid execution of common operations without mouse interaction
+  - Success: Up to 9 bulk actions mapped to Ctrl+number, row actions mapped to Alt+number, clear visual feedback
+
+- **Export Shortcuts**: Quick export keyboard shortcuts for common formats
+  - Purpose: Fast data export without navigation through menus
+  - Success: Ctrl+Shift+C for CSV, Ctrl+Shift+E for Excel, Ctrl+Shift+P for PDF
+
+- **Filter Management Shortcuts**: Keyboard shortcuts for filter operations
+  - Purpose: Efficient filter management for data discovery workflows
+  - Success: Ctrl+Shift+R to clear all filters, Ctrl+K for shortcut help dialog
+
+- **Shortcut Help Dialog**: Comprehensive help system showing all available keyboard shortcuts
+  - Purpose: Discoverability and learning of keyboard shortcuts
+  - Success: Ctrl+K opens help, categorized shortcuts, visual key representations, context-aware enabled/disabled states
+
+- **Smart Context Detection**: Shortcuts are disabled when typing in form inputs to prevent conflicts
+  - Purpose: Prevent interference with normal text input workflows
+  - Success: Shortcuts work globally except when focus is in input fields, contentEditable areas, or form controls
+
+- **Visual Feedback**: Clear indication of shortcut availability and current state
+  - Purpose: User confidence and learning of shortcut system
+  - Success: Keyboard button in toolbar, help dialog shows current context, disabled shortcuts are clearly marked
 
 ### Export Functionality
 - **CSV Export**: Lightweight comma-separated values format with pagination awareness

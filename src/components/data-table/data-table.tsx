@@ -44,6 +44,7 @@ import { ExportButtons } from './export-buttons';
 import { BulkActions } from './bulk-actions';
 import { RowActions } from './row-actions';
 import { RowContextMenu } from './row-context-menu';
+import { KeyboardShortcuts } from './keyboard-shortcuts';
 import { FilterValue, DataType, TableState, BulkAction, RowAction } from './types';
 import { applyFilter, formatValue } from './filter-utils';
 import { cn } from '@/lib/utils';
@@ -386,6 +387,62 @@ export function DataTable<T = any>({
   const visibleColumns = table.getVisibleLeafColumns().map(col => col.id);
   const availableColumns = columns.map(col => ({ id: col.id, name: col.header }));
 
+  // Keyboard shortcut handlers
+  const handleFocusSearch = () => {
+    const searchInput = document.querySelector(`[placeholder="Search all columns..."]`) as HTMLInputElement;
+    if (searchInput) {
+      searchInput.focus();
+    }
+  };
+
+  const handleSelectAll = () => {
+    if (enableRowSelection) {
+      table.toggleAllRowsSelected();
+    }
+  };
+
+  const handleClearSelection = () => {
+    if (enableRowSelection) {
+      setRowSelection({});
+    }
+  };
+
+  const handleNextPage = () => {
+    if (enablePagination && table.getCanNextPage()) {
+      table.nextPage();
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (enablePagination && table.getCanPreviousPage()) {
+      table.previousPage();
+    }
+  };
+
+  // Export handlers for keyboard shortcuts
+  const handleExportCSV = () => {
+    // We'll call the export function directly since ExportButtons handles this internally
+    // For now, we'll trigger the export button click programmatically
+    const csvButton = document.querySelector('[data-export="csv"]') as HTMLButtonElement;
+    if (csvButton) {
+      csvButton.click();
+    }
+  };
+
+  const handleExportExcel = () => {
+    const excelButton = document.querySelector('[data-export="excel"]') as HTMLButtonElement;
+    if (excelButton) {
+      excelButton.click();
+    }
+  };
+
+  const handleExportPDF = () => {
+    const pdfButton = document.querySelector('[data-export="pdf"]') as HTMLButtonElement;
+    if (pdfButton) {
+      pdfButton.click();
+    }
+  };
+
   return (
     <div className={cn("space-y-4", className)}>
       {/* Header with search and controls */}
@@ -449,6 +506,22 @@ export function DataTable<T = any>({
               visibleColumns={visibleColumns}
             />
           )}
+
+          {/* Keyboard shortcuts help */}
+          <KeyboardShortcuts
+            selectedRows={selectedRows}
+            bulkActions={bulkActions}
+            rowActions={rowActions}
+            onExportCSV={handleExportCSV}
+            onExportExcel={handleExportExcel}
+            onExportPDF={handleExportPDF}
+            onSelectAll={handleSelectAll}
+            onClearSelection={handleClearSelection}
+            onFocusSearch={handleFocusSearch}
+            onClearFilters={handleClearAllFilters}
+            onNextPage={handleNextPage}
+            onPrevPage={handlePrevPage}
+          />
         </div>
       </div>
 
