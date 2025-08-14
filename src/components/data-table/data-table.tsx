@@ -1,0 +1,424 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  getSortedRowModel,
+  getFilteredRowModel,
+  SortingState,
+  ColumnFiltersState,
+  VisibilityState,
+  ColumnSizingState,
+} from '@tanstack/react-table';
+import { useKV } from '@github/spark/hooks';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { 
+  CaretUp, 
+  CaretDown, 
+  FunnelSimple, 
+  Eye,
+  EyeSlash,
+  MagnifyingGlass,
+  X,
+  Columns,
+  ArrowsOutLineHorizontal
+} from '@phosphor-icons/react';
+import { ColumnFilter, ActiveFilters } from './column-filter';
+import { ExportButtons } from './export-buttons';
+import { FilterValue, DataType, TableState } from './types';
+import { applyFilter, formatValue } from './filter-utils';
+import { cn } from '@/lib/utils';
+
+export interface DataTableColumn<T = any> extends Omit<ColumnDef<T>, 'id'> {
+  id: string;
+  header: string;
+  accessorKey?: keyof T;
+  dataType?: DataType;
+  enableSorting?: boolean;
+  enableFiltering?: boolean;
+  sticky?: 'left' | 'right' | false;
+  formatter?: (value: any) => string;
+  cell?: (info: { getValue: () => any }) => React.ReactNode;
+}
+
+interface DataTableProps<T = any> {
+  data: T[];
+  columns: DataTableColumn<T>[];
+  tableId?: string;
+  title?: string;
+  enableGlobalSearch?: boolean;
+  enableFiltering?: boolean;
+  enableSorting?: boolean;
+  enableExport?: boolean;
+  enableColumnVisibility?: boolean;
+  enableColumnResizing?: boolean;
+  className?: string;
+}
+
+export function DataTable<T = any>({
+  data,
+  columns,
+  tableId = 'data-table',
+  title = 'Data Table',
+  enableGlobalSearch = true,
+  enableFiltering = true,
+  enableSorting = true,
+  enableExport = true,
+  enableColumnVisibility = true,
+  enableColumnResizing = true,
+  className,
+}: DataTableProps<T>) {
+  // Persistent state using useKV
+  const [tableState, setTableState] = useKV<TableState>(`table-state-${tableId}`, {
+    globalFilter: '',
+    columnFilters: [],
+    sorting: [],
+    columnVisibility: {},
+    columnSizing: {},
+  });
+
+  // Local state
+  const [globalFilter, setGlobalFilter] = useState(tableState.globalFilter);
+  const [sorting, setSorting] = useState<SortingState>(tableState.sorting);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(tableState.columnVisibility);
+  const [columnSizing, setColumnSizing] = useState<ColumnSizingState>(tableState.columnSizing);
+
+  // Convert our custom column filters to TanStack format
+  const activeFilters = useMemo(() => {
+    return tableState.columnFilters.map(filter => ({
+      columnId: filter.id,
+      filter: {
+        operator: filter.operator,
+        value: filter.value,
+        value2: (filter as any).value2,
+      } as FilterValue,
+      columnName: columns.find(col => col.id === filter.id)?.header || filter.id,
+      dataType: columns.find(col => col.id === filter.id)?.dataType || 'text',
+    }));
+  }, [tableState.columnFilters, columns]);
+
+  // Custom filter function that applies our advanced filters
+  const customFilterFn = (row: any, columnId: string, filterValue: any) => {
+    const column = columns.find(col => col.id === columnId);
+    if (!column) return true;
+
+    const rowValue = row.getValue(columnId);
+    const dataType = column.dataType || 'text';
+
+    // Handle global search
+    if (typeof filterValue === 'string') {
+      return String(rowValue).toLowerCase().includes(filterValue.toLowerCase());
+    }
+
+    // Handle our custom filter format
+    if (filterValue && typeof filterValue === 'object' && 'operator' in filterValue) {
+      return applyFilter(rowValue, filterValue as FilterValue, dataType);
+    }
+
+    return true;
+  };
+
+  // Convert columns to TanStack format
+  const tableColumns = useMemo<ColumnDef<T>[]>(() => {
+    return columns.map(col => ({
+      id: col.id,
+      accessorKey: col.accessorKey,
+      header: ({ column }) => (
+        <div className="flex items-center gap-2">
+          <span className="font-semibold">{col.header}</span>
+          {enableSorting && col.enableSorting !== false && (
+            <div className="flex flex-col">
+              <CaretUp 
+                className={cn(
+                  "h-3 w-3 cursor-pointer transition-colors",
+                  column.getIsSorted() === 'asc' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                )}
+                onClick={() => column.toggleSorting(false)}
+              />
+              <CaretDown 
+                className={cn(
+                  "h-3 w-3 cursor-pointer transition-colors",
+                  column.getIsSorted() === 'desc' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                )}
+                onClick={() => column.toggleSorting(true)}
+              />
+            </div>
+          )}
+          {enableFiltering && col.enableFiltering !== false && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={cn(
+                    "h-6 w-6 p-0",
+                    activeFilters.some(f => f.columnId === col.id) && "text-primary"
+                  )}
+                >
+                  <FunnelSimple className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <ColumnFilter
+                  columnId={col.id}
+                  dataType={col.dataType || 'text'}
+                  currentFilter={activeFilters.find(f => f.columnId === col.id)?.filter}
+                  onFilterChange={handleColumnFilterChange}
+                />
+              </PopoverContent>
+            </Popover>
+          )}
+        </div>
+      ),
+      cell: col.cell || (({ getValue }) => {
+        const value = getValue();
+        if (col.formatter) {
+          return col.formatter(value);
+        }
+        if (col.dataType) {
+          return formatValue(value, col.dataType);
+        }
+        return value;
+      }),
+      enableSorting: enableSorting && col.enableSorting !== false,
+      filterFn: customFilterFn,
+      size: col.size,
+      minSize: col.minSize,
+      maxSize: col.maxSize,
+    }));
+  }, [columns, enableSorting, enableFiltering, activeFilters]);
+
+  const table = useReactTable({
+    data,
+    columns: tableColumns,
+    state: {
+      globalFilter,
+      sorting,
+      columnFilters,
+      columnVisibility,
+      columnSizing,
+    },
+    onGlobalFilterChange: setGlobalFilter,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    onColumnVisibilityChange: setColumnVisibility,
+    onColumnSizingChange: setColumnSizing,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    enableColumnResizing: enableColumnResizing,
+    columnResizeMode: 'onChange',
+  });
+
+  // Handle column filter changes
+  const handleColumnFilterChange = (columnId: string, filter: FilterValue | null) => {
+    setTableState(prev => ({
+      ...prev,
+      columnFilters: filter 
+        ? [
+            ...prev.columnFilters.filter(f => f.id !== columnId),
+            { id: columnId, value: filter.value, operator: filter.operator, ...filter }
+          ]
+        : prev.columnFilters.filter(f => f.id !== columnId)
+    }));
+
+    // Also update the table's column filters for real-time filtering
+    if (filter) {
+      table.getColumn(columnId)?.setFilterValue(filter);
+    } else {
+      table.getColumn(columnId)?.setFilterValue(undefined);
+    }
+  };
+
+  const handleRemoveFilter = (columnId: string) => {
+    handleColumnFilterChange(columnId, null);
+  };
+
+  const handleClearAllFilters = () => {
+    setTableState(prev => ({ ...prev, columnFilters: [] }));
+    table.resetColumnFilters();
+  };
+
+  // Persist state changes
+  useEffect(() => {
+    setTableState(prev => ({ ...prev, globalFilter, sorting, columnVisibility, columnSizing }));
+  }, [globalFilter, sorting, columnVisibility, columnSizing, setTableState]);
+
+  // Get filtered data for export
+  const exportData = useMemo(() => {
+    return table.getFilteredRowModel().rows.map(row => {
+      const rowData: any = {};
+      columns.forEach(col => {
+        const value = row.getValue(col.id);
+        rowData[col.id] = col.formatter ? col.formatter(value) : 
+                         col.dataType ? formatValue(value, col.dataType) : value;
+      });
+      return rowData;
+    });
+  }, [table.getFilteredRowModel().rows, columns]);
+
+  const visibleColumns = table.getVisibleLeafColumns().map(col => col.id);
+  const availableColumns = columns.map(col => ({ id: col.id, name: col.header }));
+
+  return (
+    <div className={cn("space-y-4", className)}>
+      {/* Header with search and controls */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex-1 space-y-2">
+          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+          {enableGlobalSearch && (
+            <div className="relative max-w-sm">
+              <MagnifyingGlass className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search all columns..."
+                value={globalFilter}
+                onChange={(e) => setGlobalFilter(e.target.value)}
+                className="pl-8"
+              />
+              {globalFilter && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-1 top-1 h-6 w-6 p-0"
+                  onClick={() => setGlobalFilter('')}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Column visibility toggle */}
+          {enableColumnVisibility && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Columns className="h-4 w-4" />
+                  Columns
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                {table.getAllLeafColumns().map(column => (
+                  <DropdownMenuCheckboxItem
+                    key={column.id}
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                  >
+                    {columns.find(col => col.id === column.id)?.header}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+
+          {/* Export buttons */}
+          {enableExport && (
+            <ExportButtons
+              data={exportData}
+              filename={tableId}
+              title={title}
+              availableColumns={availableColumns}
+              visibleColumns={visibleColumns}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Active filters */}
+      <ActiveFilters
+        filters={activeFilters}
+        onRemoveFilter={handleRemoveFilter}
+        onClearAll={handleClearAllFilters}
+      />
+
+      {/* Data summary */}
+      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <span>
+          Showing {table.getFilteredRowModel().rows.length} of {data.length} rows
+        </span>
+        {activeFilters.length > 0 && (
+          <Badge variant="outline">
+            {activeFilters.length} filter{activeFilters.length !== 1 ? 's' : ''} active
+          </Badge>
+        )}
+      </div>
+
+      {/* Table */}
+      <Card>
+        <div className="overflow-x-auto">
+          <Table style={{ width: table.getTotalSize() }}>
+            <TableHeader>
+              {table.getHeaderGroups().map(headerGroup => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map(header => (
+                    <TableHead
+                      key={header.id}
+                      style={{
+                        width: header.getSize(),
+                        position: 'relative',
+                      }}
+                      className="border-r last:border-r-0"
+                    >
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(header.column.columnDef.header, header.getContext())
+                      }
+                      {/* Column resizer */}
+                      {enableColumnResizing && header.column.getCanResize() && (
+                        <div
+                          onMouseDown={header.getResizeHandler()}
+                          onTouchStart={header.getResizeHandler()}
+                          className={cn(
+                            "absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none bg-border opacity-0 hover:opacity-100",
+                            header.column.getIsResizing() && "bg-primary opacity-100"
+                          )}
+                        />
+                      )}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map(row => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    className="hover:bg-muted/50"
+                  >
+                    {row.getVisibleCells().map(cell => (
+                      <TableCell
+                        key={cell.id}
+                        style={{ width: cell.column.getSize() }}
+                        className="border-r last:border-r-0"
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} className="h-24 text-center">
+                    No results found.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
+    </div>
+  );
+}

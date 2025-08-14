@@ -1,5 +1,330 @@
-function App() {
-    return <div></div>
+import React from 'react';
+import { DataTable, DataTableColumn } from './components/data-table';
+import { Toaster } from '@/components/ui/sonner';
+
+// Sample data interface
+interface Employee {
+  id: number;
+  name: string;
+  email: string;
+  department: string;
+  position: string;
+  salary: number;
+  hireDate: string;
+  status: string;
+  isActive: boolean;
+  performance: number;
 }
 
-export default App
+// Sample data
+const sampleData: Employee[] = [
+  {
+    id: 1,
+    name: "Sarah Johnson",
+    email: "sarah.johnson@company.com",
+    department: "Engineering",
+    position: "Senior Software Engineer",
+    salary: 125000,
+    hireDate: "2022-03-15",
+    status: "Active",
+    isActive: true,
+    performance: 4.8
+  },
+  {
+    id: 2,
+    name: "Michael Chen",
+    email: "michael.chen@company.com",
+    department: "Product",
+    position: "Product Manager",
+    salary: 135000,
+    hireDate: "2021-07-20",
+    status: "Active",
+    isActive: true,
+    performance: 4.5
+  },
+  {
+    id: 3,
+    name: "Emily Rodriguez",
+    email: "emily.rodriguez@company.com",
+    department: "Design",
+    position: "Senior UX Designer",
+    salary: 105000,
+    hireDate: "2022-01-10",
+    status: "Active",
+    isActive: true,
+    performance: 4.9
+  },
+  {
+    id: 4,
+    name: "David Kim",
+    email: "david.kim@company.com",
+    department: "Engineering",
+    position: "Tech Lead",
+    salary: 155000,
+    hireDate: "2020-11-05",
+    status: "Active",
+    isActive: true,
+    performance: 4.7
+  },
+  {
+    id: 5,
+    name: "Jessica Williams",
+    email: "jessica.williams@company.com",
+    department: "Marketing",
+    position: "Marketing Director",
+    salary: 145000,
+    hireDate: "2021-04-12",
+    status: "Active",
+    isActive: true,
+    performance: 4.6
+  },
+  {
+    id: 6,
+    name: "Robert Anderson",
+    email: "robert.anderson@company.com",
+    department: "Sales",
+    position: "Sales Manager",
+    salary: 120000,
+    hireDate: "2022-08-30",
+    status: "On Leave",
+    isActive: false,
+    performance: 4.2
+  },
+  {
+    id: 7,
+    name: "Lisa Thompson",
+    email: "lisa.thompson@company.com",
+    department: "HR",
+    position: "HR Manager",
+    salary: 95000,
+    hireDate: "2023-02-14",
+    status: "Active",
+    isActive: true,
+    performance: 4.4
+  },
+  {
+    id: 8,
+    name: "James Wilson",
+    email: "james.wilson@company.com",
+    department: "Engineering",
+    position: "Frontend Developer",
+    salary: 95000,
+    hireDate: "2023-06-01",
+    status: "Active",
+    isActive: true,
+    performance: 4.3
+  },
+  {
+    id: 9,
+    name: "Maria Garcia",
+    email: "maria.garcia@company.com",
+    department: "Finance",
+    position: "Financial Analyst",
+    salary: 80000,
+    hireDate: "2022-12-05",
+    status: "Active",
+    isActive: true,
+    performance: 4.1
+  },
+  {
+    id: 10,
+    name: "Alex Turner",
+    email: "alex.turner@company.com",
+    department: "Engineering",
+    position: "DevOps Engineer",
+    salary: 115000,
+    hireDate: "2021-09-18",
+    status: "Active",
+    isActive: true,
+    performance: 4.5
+  },
+  {
+    id: 11,
+    name: "Sophie Davis",
+    email: "sophie.davis@company.com",
+    department: "Product",
+    position: "Product Designer",
+    salary: 100000,
+    hireDate: "2023-03-22",
+    status: "Active",
+    isActive: true,
+    performance: 4.7
+  },
+  {
+    id: 12,
+    name: "Ryan Miller",
+    email: "ryan.miller@company.com",
+    department: "Sales",
+    position: "Account Executive",
+    salary: 85000,
+    hireDate: "2022-10-10",
+    status: "Inactive",
+    isActive: false,
+    performance: 3.8
+  }
+];
+
+// Define columns with different data types and formatting
+const columns: DataTableColumn<Employee>[] = [
+  {
+    id: "id",
+    header: "ID",
+    accessorKey: "id",
+    dataType: "number",
+    size: 80,
+  },
+  {
+    id: "name",
+    header: "Full Name",
+    accessorKey: "name",
+    dataType: "text",
+    size: 200,
+  },
+  {
+    id: "email",
+    header: "Email Address",
+    accessorKey: "email",
+    dataType: "text",
+    size: 250,
+  },
+  {
+    id: "department",
+    header: "Department",
+    accessorKey: "department",
+    dataType: "text",
+    size: 150,
+  },
+  {
+    id: "position",
+    header: "Position",
+    accessorKey: "position",
+    dataType: "text",
+    size: 200,
+  },
+  {
+    id: "salary",
+    header: "Salary",
+    accessorKey: "salary",
+    dataType: "currency",
+    size: 120,
+  },
+  {
+    id: "hireDate",
+    header: "Hire Date",
+    accessorKey: "hireDate",
+    dataType: "date",
+    size: 130,
+  },
+  {
+    id: "status",
+    header: "Status",
+    accessorKey: "status",
+    dataType: "text",
+    size: 100,
+    cell: ({ getValue }) => {
+      const value = getValue() as string;
+      const colors = {
+        'Active': 'bg-green-100 text-green-800',
+        'On Leave': 'bg-yellow-100 text-yellow-800',
+        'Inactive': 'bg-red-100 text-red-800'
+      };
+      const colorClass = colors[value as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+      return (
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${colorClass}`}>
+          {value}
+        </span>
+      );
+    }
+  },
+  {
+    id: "isActive",
+    header: "Active",
+    accessorKey: "isActive",
+    dataType: "boolean",
+    size: 80,
+  },
+  {
+    id: "performance",
+    header: "Performance",
+    accessorKey: "performance",
+    dataType: "number",
+    size: 120,
+    cell: ({ getValue }) => {
+      const value = getValue() as number;
+      return (
+        <div className="flex items-center gap-1">
+          <span>{value}/5.0</span>
+          <div className="flex">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <span
+                key={star}
+                className={`text-xs ${
+                  star <= value ? 'text-yellow-400' : 'text-gray-300'
+                }`}
+              >
+                ★
+              </span>
+            ))}
+          </div>
+        </div>
+      );
+    }
+  },
+];
+
+function App() {
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto py-8">
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold tracking-tight text-foreground mb-2">
+            Advanced Data Table
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Comprehensive table component with filtering, search, sorting, and export functionality
+          </p>
+        </div>
+
+        <DataTable
+          data={sampleData}
+          columns={columns}
+          tableId="employee-table"
+          title="Employee Directory"
+          enableGlobalSearch={true}
+          enableFiltering={true}
+          enableSorting={true}
+          enableExport={true}
+          enableColumnVisibility={true}
+          enableColumnResizing={true}
+        />
+
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Search & Filter</h3>
+            <p className="text-sm text-muted-foreground">
+              Use the global search to find data across all columns, or apply specific filters to individual columns with advanced operators.
+            </p>
+          </div>
+          
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Export Options</h3>
+            <p className="text-sm text-muted-foreground">
+              Export your filtered data to CSV, Excel, or PDF formats. Use advanced export options for custom configurations.
+            </p>
+          </div>
+          
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Column Management</h3>
+            <p className="text-sm text-muted-foreground">
+              Show/hide columns, resize them by dragging borders, and sort by clicking column headers. Settings persist across sessions.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      <Toaster />
+    </div>
+  );
+}
+
+export default App;
