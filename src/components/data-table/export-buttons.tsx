@@ -150,57 +150,63 @@ export const ExportButtons: React.FC<ExportButtonsProps> = ({
   };
 
   return (
-    <div className="flex items-center gap-2">
-      {/* Quick Export Buttons */}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => handleQuickExport('csv')}
-        className="gap-2"
-        data-export="csv"
-      >
-        <FileCsv className="h-4 w-4" />
-        CSV
-      </Button>
-      
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => handleQuickExport('excel')}
-        className="gap-2"
-        data-export="excel"
-      >
-        <FileXls className="h-4 w-4" />
-        Excel
-      </Button>
-      
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => handleQuickExport('pdf')}
-        className="gap-2"
-        data-export="pdf"
-      >
-        <FilePdf className="h-4 w-4" />
-        PDF
-      </Button>
-      
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => handleQuickExport('print')}
-        className="gap-2"
-      >
-        <Printer className="h-4 w-4" />
-        Print
-      </Button>
+    <div className="flex items-center gap-1">
+      {/* Quick Export Buttons - responsive layout */}
+      <div className="flex items-center gap-1">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleQuickExport('csv')}
+          className="gap-1 px-2 sm:gap-2 sm:px-3"
+          data-export="csv"
+          title="Export to CSV"
+        >
+          <FileCsv className="h-4 w-4" />
+          <span className="hidden sm:inline">CSV</span>
+        </Button>
+        
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleQuickExport('excel')}
+          className="gap-1 px-2 sm:gap-2 sm:px-3"
+          data-export="excel"
+          title="Export to Excel"
+        >
+          <FileXls className="h-4 w-4" />
+          <span className="hidden sm:inline">Excel</span>
+        </Button>
+        
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleQuickExport('pdf')}
+          className="gap-1 px-2 sm:gap-2 sm:px-3"
+          data-export="pdf"
+          title="Export to PDF"
+        >
+          <FilePdf className="h-4 w-4" />
+          <span className="hidden sm:inline">PDF</span>
+        </Button>
+        
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleQuickExport('print')}
+          className="gap-1 px-2 sm:gap-2 sm:px-3"
+          title="Print table"
+        >
+          <Printer className="h-4 w-4" />
+          <span className="hidden sm:inline">Print</span>
+        </Button>
+      </div>
 
       {/* Advanced Export Dialog */}
       <Dialog open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
         <DialogTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2">
+          <Button variant="outline" size="sm" className="gap-1 px-2 sm:gap-2 sm:px-3" title="Advanced export options">
             <Settings className="h-4 w-4" />
-            Advanced
+            <span className="hidden sm:inline">Advanced</span>
           </Button>
         </DialogTrigger>
         <DialogContent className="max-w-md">

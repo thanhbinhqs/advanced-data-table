@@ -49,7 +49,7 @@ export function BulkActions<T = any>({
 
   return (
     <div className={cn(
-      "flex items-center justify-between p-3 bg-muted/50 border rounded-lg",
+      "flex flex-col gap-3 p-3 bg-muted/50 border rounded-lg sm:flex-row sm:items-center sm:justify-between",
       className
     )}>
       <div className="flex items-center gap-3">
@@ -68,7 +68,7 @@ export function BulkActions<T = any>({
       </div>
 
       {bulkActions.length > 0 && (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {bulkActions.map((action) => {
             const Icon = action.icon;
             const isDisabled = action.disabled?.(selectedRows) || isLoading !== null;
@@ -87,7 +87,8 @@ export function BulkActions<T = any>({
                 {isActionLoading && (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 )}
-                {action.label}
+                <span className="hidden sm:inline">{action.label}</span>
+                <span className="sm:hidden">{action.label.split(' ')[0]}</span>
               </Button>
             );
           })}

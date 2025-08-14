@@ -446,82 +446,85 @@ export function DataTable<T = any>({
   return (
     <div className={cn("space-y-4", className)}>
       {/* Header with search and controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex-1 space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-          {enableGlobalSearch && (
-            <div className="relative max-w-sm">
-              <MagnifyingGlass className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search all columns..."
-                value={globalFilter}
-                onChange={(e) => setGlobalFilter(e.target.value)}
-                className="pl-8"
-              />
-              {globalFilter && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-1 top-1 h-6 w-6 p-0"
-                  onClick={() => setGlobalFilter('')}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Column visibility toggle */}
-          {enableColumnVisibility && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2">
-                  <Columns className="h-4 w-4" />
-                  Columns
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                {table.getAllLeafColumns().map(column => (
-                  <DropdownMenuCheckboxItem
-                    key={column.id}
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
+      <div className="space-y-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+            {enableGlobalSearch && (
+              <div className="relative w-full max-w-sm">
+                <MagnifyingGlass className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search all columns..."
+                  value={globalFilter}
+                  onChange={(e) => setGlobalFilter(e.target.value)}
+                  className="pl-8"
+                />
+                {globalFilter && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-1 top-1 h-6 w-6 p-0"
+                    onClick={() => setGlobalFilter('')}
                   >
-                    {columns.find(col => col.id === column.id)?.header}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
 
-          {/* Export buttons */}
-          {enableExport && (
-            <ExportButtons
-              data={exportData}
-              filename={tableId}
-              title={title}
-              availableColumns={availableColumns}
-              visibleColumns={visibleColumns}
+          {/* Controls - responsive layout */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            {/* Column visibility toggle */}
+            {enableColumnVisibility && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="justify-start gap-2 sm:w-auto">
+                    <Columns className="h-4 w-4" />
+                    <span className="sm:inline">Columns</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  {table.getAllLeafColumns().map(column => (
+                    <DropdownMenuCheckboxItem
+                      key={column.id}
+                      checked={column.getIsVisible()}
+                      onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                    >
+                      {columns.find(col => col.id === column.id)?.header}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+
+            {/* Export buttons */}
+            {enableExport && (
+              <ExportButtons
+                data={exportData}
+                filename={tableId}
+                title={title}
+                availableColumns={availableColumns}
+                visibleColumns={visibleColumns}
+              />
+            )}
+
+            {/* Keyboard shortcuts help */}
+            <KeyboardShortcuts
+              selectedRows={selectedRows}
+              bulkActions={bulkActions}
+              rowActions={rowActions}
+              onExportCSV={handleExportCSV}
+              onExportExcel={handleExportExcel}
+              onExportPDF={handleExportPDF}
+              onSelectAll={handleSelectAll}
+              onClearSelection={handleClearSelection}
+              onFocusSearch={handleFocusSearch}
+              onClearFilters={handleClearAllFilters}
+              onNextPage={handleNextPage}
+              onPrevPage={handlePrevPage}
             />
-          )}
-
-          {/* Keyboard shortcuts help */}
-          <KeyboardShortcuts
-            selectedRows={selectedRows}
-            bulkActions={bulkActions}
-            rowActions={rowActions}
-            onExportCSV={handleExportCSV}
-            onExportExcel={handleExportExcel}
-            onExportPDF={handleExportPDF}
-            onSelectAll={handleSelectAll}
-            onClearSelection={handleClearSelection}
-            onFocusSearch={handleFocusSearch}
-            onClearFilters={handleClearAllFilters}
-            onNextPage={handleNextPage}
-            onPrevPage={handlePrevPage}
-          />
+          </div>
         </div>
       </div>
 
@@ -543,7 +546,7 @@ export function DataTable<T = any>({
       )}
 
       {/* Data summary */}
-      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+      <div className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-4">
         {enablePagination ? (
           <span>
             Showing {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to{' '}
@@ -570,166 +573,248 @@ export function DataTable<T = any>({
 
       {/* Table */}
       <Card>
-        <div className="overflow-x-auto">
-          <Table 
-            style={{ 
-              width: table.getTotalSize(),
-              tableLayout: 'fixed'
-            }}
-          >
-            <TableHeader>
-              {table.getHeaderGroups().map(headerGroup => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map(header => (
-                    <TableHead
-                      key={header.id}
-                      style={{
-                        width: header.getSize(),
-                        minWidth: header.getSize(),
-                        maxWidth: header.getSize(),
-                        position: 'relative',
-                      }}
-                      className="border-r last:border-r-0"
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())
-                      }
-                      {/* Column resizer */}
-                      {enableColumnResizing && header.column.getCanResize() && (
-                        <div
-                          onMouseDown={header.getResizeHandler()}
-                          onTouchStart={header.getResizeHandler()}
-                          className={cn(
-                            "absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none bg-border opacity-0 hover:opacity-100",
-                            header.column.getIsResizing() && "bg-primary opacity-100"
-                          )}
-                        />
-                      )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map(row => {
-                  const rowContent = (
-                    <TableRow
-                      key={row.id}
-                      data-state={row.getIsSelected() && "selected"}
-                      className="hover:bg-muted/50"
-                    >
-                      {row.getVisibleCells().map(cell => (
-                        <TableCell
-                          key={cell.id}
-                          style={{ 
-                            width: cell.column.getSize(),
-                            minWidth: cell.column.getSize(),
-                            maxWidth: cell.column.getSize(),
-                          }}
-                          className="border-r last:border-r-0 overflow-hidden text-ellipsis"
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  );
-
-                  // Wrap with context menu if enabled and actions are available
-                  if (enableRowContextMenu && rowActions && rowActions.length > 0) {
-                    return (
-                      <RowContextMenu 
-                        key={row.id}
-                        row={row.original} 
-                        actions={rowActions}
+        <div className="relative overflow-hidden">
+          <div className="overflow-x-auto">
+            <Table 
+              style={{ 
+                width: table.getTotalSize(),
+                tableLayout: 'fixed',
+                minWidth: '100%'
+              }}
+            >
+              <TableHeader>
+                {table.getHeaderGroups().map(headerGroup => (
+                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                    {headerGroup.headers.map(header => (
+                      <TableHead
+                        key={header.id}
+                        style={{
+                          width: header.getSize(),
+                          minWidth: header.getSize(),
+                          maxWidth: header.getSize(),
+                          position: 'relative',
+                        }}
+                        className="border-r last:border-r-0 bg-muted/50 font-semibold"
                       >
-                        {rowContent}
-                      </RowContextMenu>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(header.column.columnDef.header, header.getContext())
+                        }
+                        {/* Column resizer */}
+                        {enableColumnResizing && header.column.getCanResize() && (
+                          <div
+                            onMouseDown={header.getResizeHandler()}
+                            onTouchStart={header.getResizeHandler()}
+                            className={cn(
+                              "absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none bg-border opacity-0 hover:opacity-100 active:bg-primary active:opacity-100",
+                              header.column.getIsResizing() && "bg-primary opacity-100"
+                            )}
+                          />
+                        )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows?.length ? (
+                  table.getRowModel().rows.map(row => {
+                    const rowContent = (
+                      <TableRow
+                        key={row.id}
+                        data-state={row.getIsSelected() && "selected"}
+                        className="hover:bg-muted/50 transition-colors"
+                      >
+                        {row.getVisibleCells().map(cell => (
+                          <TableCell
+                            key={cell.id}
+                            style={{ 
+                              width: cell.column.getSize(),
+                              minWidth: cell.column.getSize(),
+                              maxWidth: cell.column.getSize(),
+                            }}
+                            className="border-r last:border-r-0 overflow-hidden"
+                          >
+                            <div className="truncate">
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </div>
+                          </TableCell>
+                        ))}
+                      </TableRow>
                     );
-                  }
 
-                  return rowContent;
-                })
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={tableColumns.length} className="h-24 text-center">
-                    No results found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                    // Wrap with context menu if enabled and actions are available
+                    if (enableRowContextMenu && rowActions && rowActions.length > 0) {
+                      return (
+                        <RowContextMenu 
+                          key={row.id}
+                          row={row.original} 
+                          actions={rowActions}
+                        >
+                          {rowContent}
+                        </RowContextMenu>
+                      );
+                    }
+
+                    return rowContent;
+                  })
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={tableColumns.length} className="h-24 text-center">
+                      No results found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </Card>
 
       {/* Pagination controls */}
       {enablePagination && (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Rows per page:</span>
-            <Select
-              value={table.getState().pagination.pageSize.toString()}
-              onValueChange={(value) => {
-                table.setPageSize(Number(value));
-              }}
-            >
-              <SelectTrigger className="w-20">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {pageSizeOptions.map((size) => (
-                  <SelectItem key={size} value={size.toString()}>
-                    {size}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <div className="space-y-4 sm:space-y-0">
+          {/* Mobile pagination - stack vertically */}
+          <div className="flex flex-col gap-4 sm:hidden">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Rows per page:</span>
+                <Select
+                  value={table.getState().pagination.pageSize.toString()}
+                  onValueChange={(value) => {
+                    table.setPageSize(Number(value));
+                  }}
+                >
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {pageSizeOptions.map((size) => (
+                      <SelectItem key={size} value={size.toString()}>
+                        {size}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="text-sm text-muted-foreground">
+                Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+              </div>
+            </div>
+            <div className="flex items-center justify-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.setPageIndex(0)}
+                disabled={!table.getCanPreviousPage()}
+                className="h-9 w-9 p-0"
+              >
+                <CaretDoubleLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+                className="h-9 w-9 p-0"
+              >
+                <CaretLeft className="h-4 w-4" />
+              </Button>
+              <div className="flex items-center px-3 py-2 text-sm text-muted-foreground">
+                {table.getState().pagination.pageIndex + 1}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+                className="h-9 w-9 p-0"
+              >
+                <CaretRight className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                disabled={!table.getCanNextPage()}
+                className="h-9 w-9 p-0"
+              >
+                <CaretDoubleRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
-            </span>
-          </div>
+          {/* Desktop pagination - horizontal layout */}
+          <div className="hidden sm:flex sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Rows per page:</span>
+              <Select
+                value={table.getState().pagination.pageSize.toString()}
+                onValueChange={(value) => {
+                  table.setPageSize(Number(value));
+                }}
+              >
+                <SelectTrigger className="w-20">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {pageSizeOptions.map((size) => (
+                    <SelectItem key={size} value={size.toString()}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.setPageIndex(0)}
-              disabled={!table.getCanPreviousPage()}
-              className="h-8 w-8 p-0"
-            >
-              <CaretDoubleLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-              className="h-8 w-8 p-0"
-            >
-              <CaretLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-              className="h-8 w-8 p-0"
-            >
-              <CaretRight className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
-              className="h-8 w-8 p-0"
-            >
-              <CaretDoubleRight className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.setPageIndex(0)}
+                disabled={!table.getCanPreviousPage()}
+                className="h-8 w-8 p-0"
+                title="First page"
+              >
+                <CaretDoubleLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+                className="h-8 w-8 p-0"
+                title="Previous page"
+              >
+                <CaretLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+                className="h-8 w-8 p-0"
+                title="Next page"
+              >
+                <CaretRight className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                disabled={!table.getCanNextPage()}
+                className="h-8 w-8 p-0"
+                title="Last page"
+              >
+                <CaretDoubleRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       )}
