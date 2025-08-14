@@ -6,10 +6,12 @@ import {
   useReactTable,
   getSortedRowModel,
   getFilteredRowModel,
+  getPaginationRowModel,
   SortingState,
   ColumnFiltersState,
   VisibilityState,
   ColumnSizingState,
+  PaginationState,
 } from '@tanstack/react-table';
 import { useKV } from '@github/spark/hooks';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { 
   CaretUp, 
@@ -28,7 +31,11 @@ import {
   MagnifyingGlass,
   X,
   Columns,
-  ArrowsOutLineHorizontal
+  ArrowsOutLineHorizontal,
+  CaretLeft,
+  CaretRight,
+  CaretDoubleLeft,
+  CaretDoubleRight
 } from '@phosphor-icons/react';
 import { ColumnFilter, ActiveFilters } from './column-filter';
 import { ExportButtons } from './export-buttons';
@@ -59,6 +66,9 @@ interface DataTableProps<T = any> {
   enableExport?: boolean;
   enableColumnVisibility?: boolean;
   enableColumnResizing?: boolean;
+  enablePagination?: boolean;
+  defaultPageSize?: number;
+  pageSizeOptions?: number[];
   className?: string;
 }
 
@@ -73,6 +83,9 @@ export function DataTable<T = any>({
   enableExport = true,
   enableColumnVisibility = true,
   enableColumnResizing = true,
+  enablePagination = true,
+  defaultPageSize = 10,
+  pageSizeOptions = [5, 10, 20, 50, 100],
   className,
 }: DataTableProps<T>) {
   // Persistent state using useKV
@@ -82,6 +95,10 @@ export function DataTable<T = any>({
     sorting: [],
     columnVisibility: {},
     columnSizing: {},
+    pagination: {
+      pageIndex: 0,
+      pageSize: defaultPageSize,
+    },
   });
 
   // Local state
@@ -90,6 +107,7 @@ export function DataTable<T = any>({
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(tableState.columnVisibility);
   const [columnSizing, setColumnSizing] = useState<ColumnSizingState>(tableState.columnSizing);
+  const [pagination, setPagination] = useState<PaginationState>(tableState.pagination);
 
   // Convert our custom column filters to TanStack format
   const activeFilters = useMemo(() => {
@@ -205,17 +223,21 @@ export function DataTable<T = any>({
       columnFilters,
       columnVisibility,
       columnSizing,
+      pagination: enablePagination ? pagination : undefined,
     },
     onGlobalFilterChange: setGlobalFilter,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onColumnSizingChange: setColumnSizing,
+    onPaginationChange: enablePagination ? setPagination : undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: enablePagination ? getPaginationRowModel() : undefined,
     enableColumnResizing: enableColumnResizing,
     columnResizeMode: 'onChange',
+    manualPagination: false,
   });
 
   // Handle column filter changes
@@ -249,12 +271,20 @@ export function DataTable<T = any>({
 
   // Persist state changes
   useEffect(() => {
-    setTableState(prev => ({ ...prev, globalFilter, sorting, columnVisibility, columnSizing }));
-  }, [globalFilter, sorting, columnVisibility, columnSizing, setTableState]);
+    setTableState(prev => ({ 
+      ...prev, 
+      globalFilter, 
+      sorting, 
+      columnVisibility, 
+      columnSizing,
+      pagination: enablePagination ? pagination : prev.pagination,
+    }));
+  }, [globalFilter, sorting, columnVisibility, columnSizing, pagination, enablePagination, setTableState]);
 
   // Get filtered data for export
   const exportData = useMemo(() => {
-    return table.getFilteredRowModel().rows.map(row => {
+    const rows = enablePagination ? table.getFilteredRowModel().rows : table.getRowModel().rows;
+    return rows.map(row => {
       const rowData: any = {};
       columns.forEach(col => {
         const value = row.getValue(col.id);
@@ -263,7 +293,7 @@ export function DataTable<T = any>({
       });
       return rowData;
     });
-  }, [table.getFilteredRowModel().rows, columns]);
+  }, [table.getFilteredRowModel().rows, table.getRowModel().rows, columns, enablePagination]);
 
   const visibleColumns = table.getVisibleLeafColumns().map(col => col.id);
   const availableColumns = columns.map(col => ({ id: col.id, name: col.header }));
@@ -343,9 +373,23 @@ export function DataTable<T = any>({
 
       {/* Data summary */}
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
-        <span>
-          Showing {table.getFilteredRowModel().rows.length} of {data.length} rows
-        </span>
+        {enablePagination ? (
+          <span>
+            Showing {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} to{' '}
+            {Math.min(
+              (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize,
+              table.getFilteredRowModel().rows.length
+            )}{' '}
+            of {table.getFilteredRowModel().rows.length} filtered rows
+            {table.getFilteredRowModel().rows.length !== data.length && (
+              <span> (from {data.length} total rows)</span>
+            )}
+          </span>
+        ) : (
+          <span>
+            Showing {table.getFilteredRowModel().rows.length} of {data.length} rows
+          </span>
+        )}
         {activeFilters.length > 0 && (
           <Badge variant="outline">
             {activeFilters.length} filter{activeFilters.length !== 1 ? 's' : ''} active
@@ -419,6 +463,77 @@ export function DataTable<T = any>({
           </Table>
         </div>
       </Card>
+
+      {/* Pagination controls */}
+      {enablePagination && (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Rows per page:</span>
+            <Select
+              value={table.getState().pagination.pageSize.toString()}
+              onValueChange={(value) => {
+                table.setPageSize(Number(value));
+              }}
+            >
+              <SelectTrigger className="w-20">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {pageSizeOptions.map((size) => (
+                  <SelectItem key={size} value={size.toString()}>
+                    {size}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">
+              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.setPageIndex(0)}
+              disabled={!table.getCanPreviousPage()}
+              className="h-8 w-8 p-0"
+            >
+              <CaretDoubleLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+              className="h-8 w-8 p-0"
+            >
+              <CaretLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+              className="h-8 w-8 p-0"
+            >
+              <CaretRight className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+              disabled={!table.getCanNextPage()}
+              className="h-8 w-8 p-0"
+            >
+              <CaretDoubleRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

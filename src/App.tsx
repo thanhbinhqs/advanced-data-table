@@ -296,9 +296,12 @@ function App() {
           enableExport={true}
           enableColumnVisibility={true}
           enableColumnResizing={true}
+          enablePagination={true}
+          defaultPageSize={10}
+          pageSizeOptions={[5, 10, 20, 50, 100]}
         />
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <div className="p-6 border rounded-lg">
             <h3 className="font-semibold mb-2">Search & Filter</h3>
             <p className="text-sm text-muted-foreground">
@@ -317,6 +320,13 @@ function App() {
             <h3 className="font-semibold mb-2">Column Management</h3>
             <p className="text-sm text-muted-foreground">
               Show/hide columns, resize them by dragging borders, and sort by clicking column headers. Settings persist across sessions.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Pagination</h3>
+            <p className="text-sm text-muted-foreground">
+              Navigate large datasets efficiently with customizable page sizes and intuitive pagination controls.
             </p>
           </div>
         </div>

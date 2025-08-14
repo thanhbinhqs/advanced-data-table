@@ -40,6 +40,10 @@ export interface TableState {
   }>;
   columnVisibility: Record<string, boolean>;
   columnSizing: Record<string, number>;
+  pagination: {
+    pageIndex: number;
+    pageSize: number;
+  };
 }
 
 export type DataType = 'text' | 'number' | 'date' | 'currency' | 'boolean';
