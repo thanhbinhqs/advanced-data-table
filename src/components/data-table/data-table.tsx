@@ -202,50 +202,52 @@ export function DataTable<T = any>({
       id: col.id,
       accessorKey: col.accessorKey,
       header: ({ column }) => (
-        <div className="flex items-center gap-2">
-          <span className="font-semibold">{col.header}</span>
-          {enableSorting && col.enableSorting !== false && (
-            <div className="flex flex-col">
-              <CaretUp 
-                className={cn(
-                  "h-3 w-3 cursor-pointer transition-colors",
-                  column.getIsSorted() === 'asc' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                )}
-                onClick={() => column.toggleSorting(false)}
-              />
-              <CaretDown 
-                className={cn(
-                  "h-3 w-3 cursor-pointer transition-colors",
-                  column.getIsSorted() === 'desc' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                )}
-                onClick={() => column.toggleSorting(true)}
-              />
-            </div>
-          )}
-          {enableFiltering && col.enableFiltering !== false && (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
+        <div className="flex items-center gap-1 min-w-0">
+          <span className="font-semibold truncate flex-1">{col.header}</span>
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {enableSorting && col.enableSorting !== false && (
+              <div className="flex flex-col">
+                <CaretUp 
                   className={cn(
-                    "h-6 w-6 p-0",
-                    activeFilters.some(f => f.columnId === col.id) && "text-primary"
+                    "h-3 w-3 cursor-pointer transition-colors",
+                    column.getIsSorted() === 'asc' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                   )}
-                >
-                  <FunnelSimple className="h-4 w-4" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <ColumnFilter
-                  columnId={col.id}
-                  dataType={col.dataType || 'text'}
-                  currentFilter={activeFilters.find(f => f.columnId === col.id)?.filter}
-                  onFilterChange={handleColumnFilterChange}
+                  onClick={() => column.toggleSorting(false)}
                 />
-              </PopoverContent>
-            </Popover>
-          )}
+                <CaretDown 
+                  className={cn(
+                    "h-3 w-3 cursor-pointer transition-colors",
+                    column.getIsSorted() === 'desc' ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                  )}
+                  onClick={() => column.toggleSorting(true)}
+                />
+              </div>
+            )}
+            {enableFiltering && col.enableFiltering !== false && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={cn(
+                      "h-6 w-6 p-0",
+                      activeFilters.some(f => f.columnId === col.id) && "text-primary"
+                    )}
+                  >
+                    <FunnelSimple className="h-4 w-4" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <ColumnFilter
+                    columnId={col.id}
+                    dataType={col.dataType || 'text'}
+                    currentFilter={activeFilters.find(f => f.columnId === col.id)?.filter}
+                    onFilterChange={handleColumnFilterChange}
+                  />
+                </PopoverContent>
+              </Popover>
+            )}
+          </div>
         </div>
       ),
       cell: col.cell || (({ getValue }) => {
@@ -474,14 +476,14 @@ export function DataTable<T = any>({
           </div>
 
           {/* Controls - responsive layout */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap">
             {/* Column visibility toggle */}
             {enableColumnVisibility && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="justify-start gap-2 sm:w-auto">
+                  <Button variant="outline" size="sm" className="justify-start gap-2 w-full sm:w-auto">
                     <Columns className="h-4 w-4" />
-                    <span className="sm:inline">Columns</span>
+                    <span>Columns</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
@@ -500,30 +502,34 @@ export function DataTable<T = any>({
 
             {/* Export buttons */}
             {enableExport && (
-              <ExportButtons
-                data={exportData}
-                filename={tableId}
-                title={title}
-                availableColumns={availableColumns}
-                visibleColumns={visibleColumns}
-              />
+              <div className="w-full sm:w-auto">
+                <ExportButtons
+                  data={exportData}
+                  filename={tableId}
+                  title={title}
+                  availableColumns={availableColumns}
+                  visibleColumns={visibleColumns}
+                />
+              </div>
             )}
 
             {/* Keyboard shortcuts help */}
-            <KeyboardShortcuts
-              selectedRows={selectedRows}
-              bulkActions={bulkActions}
-              rowActions={rowActions}
-              onExportCSV={handleExportCSV}
-              onExportExcel={handleExportExcel}
-              onExportPDF={handleExportPDF}
-              onSelectAll={handleSelectAll}
-              onClearSelection={handleClearSelection}
-              onFocusSearch={handleFocusSearch}
-              onClearFilters={handleClearAllFilters}
-              onNextPage={handleNextPage}
-              onPrevPage={handlePrevPage}
-            />
+            <div className="w-full sm:w-auto">
+              <KeyboardShortcuts
+                selectedRows={selectedRows}
+                bulkActions={bulkActions}
+                rowActions={rowActions}
+                onExportCSV={handleExportCSV}
+                onExportExcel={handleExportExcel}
+                onExportPDF={handleExportPDF}
+                onSelectAll={handleSelectAll}
+                onClearSelection={handleClearSelection}
+                onFocusSearch={handleFocusSearch}
+                onClearFilters={handleClearAllFilters}
+                onNextPage={handleNextPage}
+                onPrevPage={handlePrevPage}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -594,12 +600,14 @@ export function DataTable<T = any>({
                           maxWidth: header.getSize(),
                           position: 'relative',
                         }}
-                        className="border-r last:border-r-0 bg-muted/50 font-semibold"
+                        className="border-r last:border-r-0 bg-muted/50 font-semibold sticky top-0 z-10"
                       >
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(header.column.columnDef.header, header.getContext())
-                        }
+                        <div className="flex items-center gap-2 min-h-[40px]">
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(header.column.columnDef.header, header.getContext())
+                          }
+                        </div>
                         {/* Column resizer */}
                         {enableColumnResizing && header.column.getCanResize() && (
                           <div
@@ -635,7 +643,7 @@ export function DataTable<T = any>({
                             }}
                             className="border-r last:border-r-0 overflow-hidden"
                           >
-                            <div className="truncate">
+                            <div className="truncate min-h-[40px] flex items-center">
                               {flexRender(cell.column.columnDef.cell, cell.getContext())}
                             </div>
                           </TableCell>

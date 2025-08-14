@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
-import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { X, Calendar as CalendarIcon } from '@phosphor-icons/react';
+import { X } from '@phosphor-icons/react';
 import { FilterValue, FilterOperator, DataType } from './types';
 import { getFilterOperators, getOperatorLabel } from './filter-utils';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { DatePicker, DateRangePicker } from './date-picker';
 
 interface ColumnFilterProps {
   columnId: string;
@@ -88,55 +87,21 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
     if (dataType === 'date') {
       return (
         <div className="space-y-2">
-          <Label>Date</Label>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  "w-full justify-start text-left font-normal",
-                  !dateRange.from && "text-muted-foreground"
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {dateRange.from ? (
-                  operator === 'dateBetween' ? (
-                    dateRange.to ? (
-                      `${format(dateRange.from, "LLL dd, y")} - ${format(dateRange.to, "LLL dd, y")}`
-                    ) : (
-                      format(dateRange.from, "LLL dd, y")
-                    )
-                  ) : (
-                    format(dateRange.from, "LLL dd, y")
-                  )
-                ) : (
-                  <span>Pick a date</span>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                initialFocus
-                mode={operator === 'dateBetween' ? 'range' : 'single'}
-                defaultMonth={dateRange.from}
-                selected={
-                  operator === 'dateBetween'
-                    ? { from: dateRange.from, to: dateRange.to }
-                    : dateRange.from
-                }
-                onSelect={(selected) => {
-                  if (operator === 'dateBetween') {
-                    const range = selected as { from?: Date; to?: Date } | undefined;
-                    setDateRange(range || {});
-                  } else {
-                    const single = selected as Date | undefined;
-                    setDateRange({ from: single });
-                  }
-                }}
-                numberOfMonths={operator === 'dateBetween' ? 2 : 1}
-              />
-            </PopoverContent>
-          </Popover>
+          {operator === 'dateBetween' ? (
+            <DateRangePicker
+              label="Date Range"
+              value={dateRange}
+              onChange={(range) => setDateRange(range || {})}
+              placeholder="Select date range..."
+            />
+          ) : (
+            <DatePicker
+              label="Date"
+              value={dateRange.from}
+              onChange={(date) => setDateRange({ from: date })}
+              placeholder="Select a date..."
+            />
+          )}
         </div>
       );
     }

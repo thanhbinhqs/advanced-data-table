@@ -358,6 +358,19 @@ const columns: DataTableColumn<Employee>[] = [
     accessorKey: "hireDate",
     dataType: "date",
     size: 130,
+    cell: ({ getValue }) => {
+      const value = getValue() as string;
+      const date = new Date(value);
+      return (
+        <div className="text-sm">
+          {date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          })}
+        </div>
+      );
+    }
   },
   {
     id: "status",
@@ -668,7 +681,7 @@ function App() {
             Advanced Data Table
           </h1>
           <p className="text-lg text-muted-foreground">
-            Comprehensive table component with multiple data types (text, number, currency, percentage, rating, email, URL, phone), advanced filtering, search, sorting, and export functionality
+            Comprehensive table component with multiple data types (text, number, currency, percentage, rating, email, URL, phone), advanced filtering with intuitive date pickers, search, sorting, and export functionality
           </p>
         </div>
 
@@ -699,6 +712,13 @@ function App() {
             <h3 className="font-semibold mb-2">Rich Data Types</h3>
             <p className="text-sm text-muted-foreground">
               Support for text, numbers, currency, percentages, ratings, emails, URLs, phone numbers, dates, booleans, and custom formats with appropriate filtering.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Enhanced Date Filtering</h3>
+            <p className="text-sm text-muted-foreground">
+              Click the filter icon on date columns to access advanced date filtering with intuitive calendar-based date pickers. Support for single dates, date ranges, before/after comparisons.
             </p>
           </div>
 
