@@ -59,3 +59,12 @@ export interface BulkAction<T = any> {
   disabled?: (selectedRows: T[]) => boolean;
   action: (selectedRows: T[], onComplete?: () => void) => void | Promise<void>;
 }
+
+export interface RowAction<T = any> {
+  id: string;
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
+  disabled?: (row: T) => boolean;
+  action: (row: T, onComplete?: () => void) => void | Promise<void>;
+}

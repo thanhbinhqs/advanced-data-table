@@ -42,7 +42,8 @@ import {
 import { ColumnFilter, ActiveFilters } from './column-filter';
 import { ExportButtons } from './export-buttons';
 import { BulkActions } from './bulk-actions';
-import { FilterValue, DataType, TableState, BulkAction } from './types';
+import { RowActions } from './row-actions';
+import { FilterValue, DataType, TableState, BulkAction, RowAction } from './types';
 import { applyFilter, formatValue } from './filter-utils';
 import { cn } from '@/lib/utils';
 
@@ -71,7 +72,9 @@ interface DataTableProps<T = any> {
   enableColumnResizing?: boolean;
   enablePagination?: boolean;
   enableRowSelection?: boolean;
+  enableRowActions?: boolean;
   bulkActions?: BulkAction<T>[];
+  rowActions?: RowAction<T>[];
   defaultPageSize?: number;
   pageSizeOptions?: number[];
   className?: string;
@@ -91,7 +94,9 @@ export function DataTable<T = any>({
   enableColumnResizing = true,
   enablePagination = true,
   enableRowSelection = false,
+  enableRowActions = false,
   bulkActions = [],
+  rowActions = [],
   defaultPageSize = 10,
   pageSizeOptions = [5, 10, 20, 50, 100],
   className,
@@ -256,8 +261,32 @@ export function DataTable<T = any>({
       maxSize: col.maxSize,
     }));
 
+    // Add row actions column if enabled (at the end)
+    if (enableRowActions && rowActions && rowActions.length > 0) {
+      dataColumns.push({
+        id: 'actions',
+        header: () => (
+          <div className="text-center">
+            <span>Actions</span>
+          </div>
+        ),
+        cell: ({ row }) => (
+          <div className="flex justify-center">
+            <RowActions row={row.original} actions={rowActions} />
+          </div>
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        enableColumnFilter: false,
+        size: 80,
+        meta: {
+          align: 'center',
+        },
+      });
+    }
+
     return [...cols, ...dataColumns];
-  }, [columns, enableSorting, enableFiltering, enableRowSelection, activeFilters]);
+  }, [columns, enableSorting, enableFiltering, enableRowSelection, enableRowActions, rowActions, activeFilters]);
 
   const table = useReactTable({
     data,

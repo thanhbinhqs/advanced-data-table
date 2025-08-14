@@ -7,7 +7,8 @@ export type {
   FilterValue, 
   TableState, 
   DataType,
-  BulkAction
+  BulkAction,
+  RowAction
 } from './types';
 export { 
   getFilterOperators, 
@@ -22,3 +23,4 @@ export {
   printTable 
 } from './export-utils';
 export { BulkActions } from './bulk-actions';
+export { RowActions } from './row-actions';

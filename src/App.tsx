@@ -1,8 +1,8 @@
 import React from 'react';
-import { DataTable, DataTableColumn, BulkAction } from './components/data-table';
+import { DataTable, DataTableColumn, BulkAction, RowAction } from './components/data-table';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
-import { Trash, Archive, Mail, UserCheck } from '@phosphor-icons/react';
+import { Trash, Archive, Mail, UserCheck, Eye, PencilSimple, ClipboardText, Phone } from '@phosphor-icons/react';
 
 // Sample data interface
 interface Employee {
@@ -347,6 +347,127 @@ const bulkActions: BulkAction<Employee>[] = [
   }
 ];
 
+// Define row actions for individual employee operations
+const rowActions: RowAction<Employee>[] = [
+  {
+    id: 'view',
+    label: 'View Details',
+    icon: Eye,
+    variant: 'outline',
+    action: async (employee, onComplete) => {
+      // Simulate viewing employee details
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      toast.success(`Viewing details for ${employee.name}`);
+      console.log('View employee:', employee);
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'edit',
+    label: 'Edit Employee',
+    icon: PencilSimple,
+    variant: 'default',
+    action: async (employee, onComplete) => {
+      // Simulate edit action
+      await new Promise(resolve => setTimeout(resolve, 700));
+      
+      toast.success(`Edit form opened for ${employee.name}`);
+      console.log('Edit employee:', employee);
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'contact',
+    label: 'Contact',
+    icon: Phone,
+    variant: 'secondary',
+    disabled: (employee) => !employee.isActive,
+    action: async (employee, onComplete) => {
+      // Simulate contact action
+      await new Promise(resolve => setTimeout(resolve, 600));
+      
+      toast.success(`Contact initiated with ${employee.name}`);
+      console.log('Contact employee:', employee);
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'copy-email',
+    label: 'Copy Email',
+    icon: ClipboardText,
+    variant: 'ghost',
+    action: async (employee, onComplete) => {
+      // Copy email to clipboard
+      try {
+        await navigator.clipboard.writeText(employee.email);
+        toast.success(`Email copied: ${employee.email}`);
+      } catch (error) {
+        toast.error('Failed to copy email');
+      }
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'send-email',
+    label: 'Send Email',
+    icon: Mail,
+    variant: 'outline',
+    disabled: (employee) => !employee.isActive,
+    action: async (employee, onComplete) => {
+      // Simulate email sending
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      toast.success(`Email sent to ${employee.name}`);
+      console.log('Send email to:', employee.email);
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'toggle-status',
+    label: 'Toggle Status',
+    icon: UserCheck,
+    variant: 'secondary',
+    action: async (employee, onComplete) => {
+      // Simulate status toggle
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      const action = employee.isActive ? 'deactivated' : 'activated';
+      toast.success(`${employee.name} has been ${action}`);
+      console.log(`Toggle status for ${employee.name}:`, !employee.isActive);
+      
+      onComplete?.();
+    }
+  },
+  {
+    id: 'delete',
+    label: 'Delete Employee',
+    icon: Trash,
+    variant: 'destructive',
+    action: async (employee, onComplete) => {
+      // Show confirmation
+      const confirmed = window.confirm(
+        `Are you sure you want to delete ${employee.name}? This action cannot be undone.`
+      );
+      
+      if (confirmed) {
+        // Simulate deletion
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        
+        toast.success(`${employee.name} has been deleted`);
+        console.log('Delete employee:', employee);
+      }
+      
+      onComplete?.();
+    }
+  }
+];
+
 function App() {
   return (
     <div className="min-h-screen bg-background">
@@ -373,13 +494,15 @@ function App() {
           enableColumnResizing={true}
           enablePagination={true}
           enableRowSelection={true}
+          enableRowActions={true}
           bulkActions={bulkActions}
+          rowActions={rowActions}
           defaultPageSize={10}
           pageSizeOptions={[5, 10, 20, 50, 100]}
           getRowId={(row) => row.id.toString()}
         />
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <div className="p-6 border rounded-lg">
             <h3 className="font-semibold mb-2">Search & Filter</h3>
             <p className="text-sm text-muted-foreground">
@@ -388,9 +511,16 @@ function App() {
           </div>
           
           <div className="p-6 border rounded-lg">
-            <h3 className="font-semibold mb-2">Row Selection & Bulk Actions</h3>
+            <h3 className="font-semibold mb-2">Individual Row Actions</h3>
             <p className="text-sm text-muted-foreground">
-              Select individual rows or all rows to perform bulk operations like activation, email sending, or deletion with loading states.
+              Access contextual actions for each row via the action menu. View, edit, contact, or delete individual records with loading feedback.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Bulk Row Actions</h3>
+            <p className="text-sm text-muted-foreground">
+              Select multiple rows to perform bulk operations like activation, email sending, or deletion with progress indicators.
             </p>
           </div>
           
@@ -407,9 +537,7 @@ function App() {
               Show/hide columns, resize them by dragging borders, and sort by clicking column headers. Settings persist across sessions.
             </p>
           </div>
-        </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="p-6 border rounded-lg">
             <h3 className="font-semibold mb-2">Pagination</h3>
             <p className="text-sm text-muted-foreground">
@@ -421,6 +549,13 @@ function App() {
             <h3 className="font-semibold mb-2">Smart Persistence</h3>
             <p className="text-sm text-muted-foreground">
               All table settings including filters, column visibility, sizing, and selections are automatically saved and restored.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Responsive Design</h3>
+            <p className="text-sm text-muted-foreground">
+              Optimized for all screen sizes with horizontal scrolling, touch-friendly controls, and mobile-first interactions.
             </p>
           </div>
         </div>
