@@ -49,7 +49,7 @@ export interface TableState {
   rowSelection: Record<string, boolean>;
 }
 
-export type DataType = 'text' | 'number' | 'date' | 'currency' | 'boolean';
+export type DataType = 'text' | 'number' | 'date' | 'currency' | 'boolean' | 'percentage' | 'rating' | 'email' | 'url' | 'phone' | 'custom';
 
 export interface BulkAction<T = any> {
   id: string;

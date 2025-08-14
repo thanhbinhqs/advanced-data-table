@@ -3,14 +3,21 @@ import { FilterValue, FilterOperator, DataType } from './types';
 export const getFilterOperators = (dataType: DataType): FilterOperator[] => {
   switch (dataType) {
     case 'text':
+    case 'email':
+    case 'url':
+    case 'phone':
       return ['contains', 'equals', 'startsWith', 'endsWith'];
     case 'number':
     case 'currency':
+    case 'percentage':
+    case 'rating':
       return ['equals', 'greaterThan', 'lessThan', 'between'];
     case 'date':
       return ['dateEquals', 'dateBefore', 'dateAfter', 'dateBetween'];
     case 'boolean':
       return ['equals'];
+    case 'custom':
+      return ['contains', 'equals'];
     default:
       return ['contains', 'equals'];
   }
@@ -100,8 +107,31 @@ export const formatValue = (value: any, dataType: DataType): string => {
     case 'number':
       return new Intl.NumberFormat('en-US').format(Number(value));
     
+    case 'percentage':
+      return `${(Number(value) * 100).toFixed(1)}%`;
+    
+    case 'rating':
+      return `${Number(value).toFixed(1)}/5.0`;
+    
     case 'boolean':
       return value ? 'Yes' : 'No';
+    
+    case 'email':
+      return String(value);
+    
+    case 'url':
+      return String(value);
+    
+    case 'phone':
+      // Basic phone number formatting
+      const phone = String(value).replace(/\D/g, '');
+      if (phone.length === 10) {
+        return `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`;
+      }
+      return String(value);
+    
+    case 'custom':
+      return String(value);
     
     default:
       return String(value);

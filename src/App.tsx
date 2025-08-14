@@ -16,6 +16,11 @@ interface Employee {
   status: string;
   isActive: boolean;
   performance: number;
+  completionRate: number;
+  website: string;
+  phone: string;
+  overallRating: number;
+  projectStatus: string;
 }
 
 // Sample data
@@ -30,7 +35,12 @@ const sampleData: Employee[] = [
     hireDate: "2022-03-15",
     status: "Active",
     isActive: true,
-    performance: 4.8
+    performance: 4.8,
+    completionRate: 0.95,
+    website: "https://sarahjohnson.dev",
+    phone: "5551234567",
+    overallRating: 4.9,
+    projectStatus: "On Track"
   },
   {
     id: 2,
@@ -42,7 +52,12 @@ const sampleData: Employee[] = [
     hireDate: "2021-07-20",
     status: "Active",
     isActive: true,
-    performance: 4.5
+    performance: 4.5,
+    completionRate: 0.88,
+    website: "https://michaelchen.io",
+    phone: "5559876543",
+    overallRating: 4.7,
+    projectStatus: "At Risk"
   },
   {
     id: 3,
@@ -54,7 +69,12 @@ const sampleData: Employee[] = [
     hireDate: "2022-01-10",
     status: "Active",
     isActive: true,
-    performance: 4.9
+    performance: 4.9,
+    completionRate: 0.92,
+    website: "https://emilyrodriguez.design",
+    phone: "5555551234",
+    overallRating: 4.8,
+    projectStatus: "Completed"
   },
   {
     id: 4,
@@ -66,7 +86,12 @@ const sampleData: Employee[] = [
     hireDate: "2020-11-05",
     status: "Active",
     isActive: true,
-    performance: 4.7
+    performance: 4.7,
+    completionRate: 0.97,
+    website: "https://davidkim.tech",
+    phone: "5554567890",
+    overallRating: 4.9,
+    projectStatus: "On Track"
   },
   {
     id: 5,
@@ -78,7 +103,12 @@ const sampleData: Employee[] = [
     hireDate: "2021-04-12",
     status: "Active",
     isActive: true,
-    performance: 4.6
+    performance: 4.6,
+    completionRate: 0.85,
+    website: "https://jessicawilliams.marketing",
+    phone: "5557890123",
+    overallRating: 4.5,
+    projectStatus: "Behind"
   },
   {
     id: 6,
@@ -90,7 +120,12 @@ const sampleData: Employee[] = [
     hireDate: "2022-08-30",
     status: "On Leave",
     isActive: false,
-    performance: 4.2
+    performance: 4.2,
+    completionRate: 0.78,
+    website: "https://robertanderson.sales",
+    phone: "5551237890",
+    overallRating: 4.1,
+    projectStatus: "Paused"
   },
   {
     id: 7,
@@ -102,7 +137,12 @@ const sampleData: Employee[] = [
     hireDate: "2023-02-14",
     status: "Active",
     isActive: true,
-    performance: 4.4
+    performance: 4.4,
+    completionRate: 0.90,
+    website: "https://lisathompson.hr",
+    phone: "5556789012",
+    overallRating: 4.3,
+    projectStatus: "On Track"
   },
   {
     id: 8,
@@ -114,7 +154,12 @@ const sampleData: Employee[] = [
     hireDate: "2023-06-01",
     status: "Active",
     isActive: true,
-    performance: 4.3
+    performance: 4.3,
+    completionRate: 0.83,
+    website: "https://jameswilson.dev",
+    phone: "5553456789",
+    overallRating: 4.2,
+    projectStatus: "On Track"
   },
   {
     id: 9,
@@ -126,7 +171,12 @@ const sampleData: Employee[] = [
     hireDate: "2022-12-05",
     status: "Active",
     isActive: true,
-    performance: 4.1
+    performance: 4.1,
+    completionRate: 0.89,
+    website: "https://mariagarcia.finance",
+    phone: "5558901234",
+    overallRating: 4.0,
+    projectStatus: "Completed"
   },
   {
     id: 10,
@@ -138,7 +188,12 @@ const sampleData: Employee[] = [
     hireDate: "2021-09-18",
     status: "Active",
     isActive: true,
-    performance: 4.5
+    performance: 4.5,
+    completionRate: 0.94,
+    website: "https://alexturner.devops",
+    phone: "5559012345",
+    overallRating: 4.6,
+    projectStatus: "On Track"
   },
   {
     id: 11,
@@ -150,7 +205,12 @@ const sampleData: Employee[] = [
     hireDate: "2023-03-22",
     status: "Active",
     isActive: true,
-    performance: 4.7
+    performance: 4.7,
+    completionRate: 0.91,
+    website: "https://sophiedavis.design",
+    phone: "5552345678",
+    overallRating: 4.8,
+    projectStatus: "On Track"
   },
   {
     id: 12,
@@ -162,7 +222,12 @@ const sampleData: Employee[] = [
     hireDate: "2022-10-10",
     status: "Inactive",
     isActive: false,
-    performance: 3.8
+    performance: 3.8,
+    completionRate: 0.72,
+    website: "https://ryanmiller.sales",
+    phone: "5556780123",
+    overallRating: 3.7,
+    projectStatus: "Behind"
   }
 ];
 
@@ -186,15 +251,67 @@ const columns: DataTableColumn<Employee>[] = [
     id: "email",
     header: "Email Address",
     accessorKey: "email",
-    dataType: "text",
+    dataType: "email",
     size: 250,
+    cell: ({ getValue }) => {
+      const value = getValue() as string;
+      return (
+        <a 
+          href={`mailto:${value}`} 
+          className="text-blue-600 hover:text-blue-800 hover:underline"
+        >
+          {value}
+        </a>
+      );
+    }
+  },
+  {
+    id: "phone",
+    header: "Phone",
+    accessorKey: "phone",
+    dataType: "phone",
+    size: 140,
+    cell: ({ getValue }) => {
+      const value = getValue() as string;
+      const formatted = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+      return (
+        <a 
+          href={`tel:${value}`} 
+          className="text-blue-600 hover:text-blue-800 hover:underline"
+        >
+          {formatted}
+        </a>
+      );
+    }
+  },
+  {
+    id: "website",
+    header: "Website",
+    accessorKey: "website",
+    dataType: "url",
+    size: 180,
+    cell: ({ getValue }) => {
+      const value = getValue() as string;
+      const domain = value.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      return (
+        <a 
+          href={value} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+        >
+          {domain}
+          <span className="text-xs">↗</span>
+        </a>
+      );
+    }
   },
   {
     id: "department",
     header: "Department",
     accessorKey: "department",
     dataType: "text",
-    size: 150,
+    size: 130,
   },
   {
     id: "position",
@@ -209,6 +326,31 @@ const columns: DataTableColumn<Employee>[] = [
     accessorKey: "salary",
     dataType: "currency",
     size: 120,
+  },
+  {
+    id: "completionRate",
+    header: "Task Completion",
+    accessorKey: "completionRate",
+    dataType: "percentage",
+    size: 140,
+    cell: ({ getValue }) => {
+      const value = getValue() as number;
+      const percentage = (value * 100).toFixed(1);
+      const colorClass = value >= 0.9 ? 'text-green-600' : value >= 0.8 ? 'text-yellow-600' : 'text-red-600';
+      return (
+        <div className="flex items-center gap-2">
+          <div className="w-16 bg-gray-200 rounded-full h-2">
+            <div 
+              className={`h-2 rounded-full ${value >= 0.9 ? 'bg-green-500' : value >= 0.8 ? 'bg-yellow-500' : 'bg-red-500'}`}
+              style={{ width: `${value * 100}%` }}
+            />
+          </div>
+          <span className={`text-sm font-medium ${colorClass}`}>
+            {percentage}%
+          </span>
+        </div>
+      );
+    }
   },
   {
     id: "hireDate",
@@ -239,6 +381,30 @@ const columns: DataTableColumn<Employee>[] = [
     }
   },
   {
+    id: "projectStatus",
+    header: "Project Status",
+    accessorKey: "projectStatus",
+    dataType: "custom",
+    size: 130,
+    cell: ({ getValue }) => {
+      const value = getValue() as string;
+      const statusConfig = {
+        'On Track': { color: 'bg-green-100 text-green-800', icon: '✓' },
+        'At Risk': { color: 'bg-yellow-100 text-yellow-800', icon: '⚠' },
+        'Behind': { color: 'bg-red-100 text-red-800', icon: '⚠' },
+        'Completed': { color: 'bg-blue-100 text-blue-800', icon: '✓' },
+        'Paused': { color: 'bg-gray-100 text-gray-800', icon: '⏸' }
+      };
+      const config = statusConfig[value as keyof typeof statusConfig] || statusConfig['On Track'];
+      return (
+        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
+          <span>{config.icon}</span>
+          {value}
+        </span>
+      );
+    }
+  },
+  {
     id: "isActive",
     header: "Active",
     accessorKey: "isActive",
@@ -247,20 +413,20 @@ const columns: DataTableColumn<Employee>[] = [
   },
   {
     id: "performance",
-    header: "Performance",
+    header: "Performance Rating",
     accessorKey: "performance",
-    dataType: "number",
-    size: 120,
+    dataType: "rating",
+    size: 160,
     cell: ({ getValue }) => {
       const value = getValue() as number;
       return (
-        <div className="flex items-center gap-1">
-          <span>{value}/5.0</span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">{value}/5.0</span>
           <div className="flex">
             {[1, 2, 3, 4, 5].map((star) => (
               <span
                 key={star}
-                className={`text-xs ${
+                className={`text-sm ${
                   star <= value ? 'text-yellow-400' : 'text-gray-300'
                 }`}
               >
@@ -268,6 +434,31 @@ const columns: DataTableColumn<Employee>[] = [
               </span>
             ))}
           </div>
+        </div>
+      );
+    }
+  },
+  {
+    id: "overallRating",
+    header: "Overall Rating",
+    accessorKey: "overallRating",
+    dataType: "rating",
+    size: 140,
+    cell: ({ getValue }) => {
+      const value = getValue() as number;
+      const percentage = (value / 5) * 100;
+      const colorClass = value >= 4.5 ? 'text-green-600' : value >= 4.0 ? 'text-yellow-600' : 'text-red-600';
+      return (
+        <div className="flex items-center gap-2">
+          <div className="w-12 bg-gray-200 rounded-full h-2">
+            <div 
+              className={`h-2 rounded-full ${value >= 4.5 ? 'bg-green-500' : value >= 4.0 ? 'bg-yellow-500' : 'bg-red-500'}`}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+          <span className={`text-sm font-medium ${colorClass}`}>
+            {value.toFixed(1)}
+          </span>
         </div>
       );
     }
@@ -477,7 +668,7 @@ function App() {
             Advanced Data Table
           </h1>
           <p className="text-lg text-muted-foreground">
-            Comprehensive table component with filtering, search, sorting, export functionality, and keyboard shortcuts
+            Comprehensive table component with multiple data types (text, number, currency, percentage, rating, email, URL, phone), advanced filtering, search, sorting, and export functionality
           </p>
         </div>
 
@@ -504,6 +695,27 @@ function App() {
         />
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Rich Data Types</h3>
+            <p className="text-sm text-muted-foreground">
+              Support for text, numbers, currency, percentages, ratings, emails, URLs, phone numbers, dates, booleans, and custom formats with appropriate filtering.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Interactive Data</h3>
+            <p className="text-sm text-muted-foreground">
+              Clickable emails, phone numbers, and URLs that open in appropriate applications. Progress bars for percentages and visual ratings.
+            </p>
+          </div>
+
+          <div className="p-6 border rounded-lg">
+            <h3 className="font-semibold mb-2">Smart Formatting</h3>
+            <p className="text-sm text-muted-foreground">
+              Automatic formatting for currency, percentages, phone numbers, and dates. Custom formatters and visual indicators for better data representation.
+            </p>
+          </div>
+          
           <div className="p-6 border rounded-lg">
             <h3 className="font-semibold mb-2">Search & Filter</h3>
             <p className="text-sm text-muted-foreground">

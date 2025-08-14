@@ -40,6 +40,39 @@
   - Purpose: Consistent user experience and workflow continuity
   - Success: Page position and size restore on reload, separate persistence per table instance
 
+### Rich Data Type Support
+- **Text Data Types**: Standard text with smart filtering (contains, equals, starts/ends with)
+  - Purpose: Traditional text data with comprehensive search capabilities
+  - Success: Intuitive filtering with appropriate operators
+  
+- **Email Support**: Formatted email display with clickable mailto links
+  - Purpose: Professional contact management with direct email integration
+  - Success: Clickable emails, proper formatting, email-specific filtering
+  
+- **URL Support**: Formatted link display with clickable external links
+  - Purpose: Web resource access with visual indicators
+  - Success: Clickable links, domain extraction for display, external link indicators
+  
+- **Phone Number Support**: Formatted phone display with clickable tel links
+  - Purpose: Contact management with direct calling capability
+  - Success: Formatted display (XXX) XXX-XXXX, clickable tel links, phone-specific filtering
+  
+- **Percentage Data**: Visual progress bars with precise percentage display
+  - Purpose: Progress tracking and completion rate visualization
+  - Success: Color-coded progress bars, precise percentage display, range-based filtering
+  
+- **Rating System**: Star ratings with visual indicators and numeric display
+  - Purpose: Performance evaluation and quality assessment
+  - Success: Visual star display, numeric rating, appropriate filtering operations
+  
+- **Currency Formatting**: Locale-aware currency display with proper symbols
+  - Purpose: Financial data presentation with international support
+  - Success: Proper currency symbols, thousand separators, decimal precision
+  
+- **Custom Data Types**: Flexible custom formatting with project status indicators
+  - Purpose: Business-specific data with visual status indicators
+  - Success: Icon-based status display, color coding, custom formatting functions
+
 ### Data Discovery Features
 - **Global Search**: Instant search across all table columns with pagination-aware results
   - Purpose: Quick data discovery without column-specific constraints across all data
